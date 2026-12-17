@@ -15,6 +15,18 @@ const nextConfig = {
   experimental: {
     cpus: 1,
   },
+
+// SEO: Permanent URL Redirects
+  async redirects() {
+    return [
+      // Old Doctor listing URL
+      {
+        source: "/course_offered",
+        destination: "/academics/courses",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
