@@ -65,6 +65,12 @@ const nextConfig = {
         destination: "/mandatory-disclosures",
         permanent: true,
       },
+{
+        source: "/feedback",
+        destination: "/contact",
+        permanent: true,
+      },
+      
     ];
   },
 };
