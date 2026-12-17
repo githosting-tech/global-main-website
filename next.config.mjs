@@ -25,6 +25,46 @@ const nextConfig = {
         destination: "/academics/courses",
         permanent: true,
       },
+      {
+        source: "/admission-fee-structure",
+        destination: "/admissions",
+        permanent: true,
+      },
+      {
+        source: "/about-us",
+        destination: "/about",
+        permanent: true,
+      },
+      {
+        source: "/placementcell",
+        destination: "placements",
+        permanent: true,
+      },
+      {
+        source: "/master-of-department",
+        destination: "/departments/mba",
+        permanent: true,
+      },
+      {
+        source: "/department-details/computer-science-engineering-department",
+        destination: "/departments/computer-science",
+        permanent: true,
+      },
+      {
+        source: "/affiliation-association",
+        destination: "/about/affiliations",
+        permanent: true,
+      },
+      {
+        source: "/admission-procedure",
+        destination: "/admissions",
+        permanent: true,
+      },
+      {
+        source: "/r-d-cell",
+        destination: "/mandatory-disclosures",
+        permanent: true,
+      },
     ];
   },
 };
