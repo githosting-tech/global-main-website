@@ -113,7 +113,7 @@ export default function AnnouncementBar() {
           <span className="text-white/25">|</span>
 
           <a
-            href={`mailto:${collegeData.contact.emails.admissions}`}
+            href="/admissions"
             className="flex items-center gap-1.5 text-white/85 hover:text-[#E8C77D] transition-colors"
           >
             <Mail className="w-3.5 h-3.5 text-[#E8C77D] animate-bounce" />

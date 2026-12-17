@@ -23,9 +23,7 @@ import { collegeData } from "@/lib/data/collegeData";
 const HERO_PHOTO = "/images/college-image.png";
 
 // Campus video candidates
-const VIDEO_SOURCES = [
-  { src: "/videos/global-video.mp4", type: "video/mp4" },
-];
+const VIDEO_SOURCES = [{ src: "/videos/global-video.mp4", type: "video/mp4" }];
 
 // Campus interactive exploration tabs
 const TABS = [
@@ -231,7 +229,7 @@ export default function HeroSection() {
     }
 
     console.warn(
-      "Hero video loading encountered an error. Gracefully displaying campus photo."
+      "Hero video loading encountered an error. Gracefully displaying campus photo.",
     );
 
     shouldAutoPlayOnLoadRef.current = false;
@@ -246,9 +244,7 @@ export default function HeroSection() {
   }, []);
 
   const navigateTab = useCallback((direction) => {
-    setActiveTab(
-      (curr) => (curr + direction + TABS.length) % TABS.length
-    );
+    setActiveTab((curr) => (curr + direction + TABS.length) % TABS.length);
   }, []);
 
   const currentVideoSource = VIDEO_SOURCES[sourceIndex] ?? VIDEO_SOURCES[0];
@@ -374,24 +370,8 @@ export default function HeroSection() {
           {/* RIGHT SECTION: PERFORMANCE CARD */}
 
           <aside className="lg:col-span-5 xl:col-span-5">
-            
-<div className="relative origin-top-right scale-[0.92] aspect-[720/671] w-full overflow-hidden rounded-2xl border border-white/25 bg-black/45 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-md">
-
+            <div className="relative origin-top-right scale-[0.92] aspect-[720/671] w-full overflow-hidden rounded-2xl border border-white/25 bg-black/45 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-md">
               {showPlacementSlide ? (
-                <div
-                  key="placement-slide"
-                  className="absolute inset-0 animate-[heroFade_0.7s_ease-in-out]"
-                >
-                  <img
-                    src="/images/highest-package1.webp"
-                    alt="Siddhant Khare placement achievement - 46.71 LPA"
-                    width={720}
-                    height={671}
-                    className="h-full w-full rounded-2xl object-cover"
-                    loading="eager"
-                  />
-                </div>
-              ) : (
                 <div
                   key="performance-slide"
                   className="h-full w-full overflow-hidden p-4 animate-[heroFade_0.7s_ease-in-out] sm:p-5"
@@ -510,12 +490,25 @@ export default function HeroSection() {
                     </a>
                   </div>
                 </div>
+              ) : (
+                <div
+                  key="placement-slide"
+                  className="absolute inset-0 animate-[heroFade_0.7s_ease-in-out]"
+                >
+                  <img
+                    src="/images/highest-package1.webp"
+                    alt="Siddhant Khare placement achievement - 46.71 LPA"
+                    width={720}
+                    height={671}
+                    className="h-full w-full rounded-2xl object-cover"
+                    loading="eager"
+                  />
+                </div>
               )}
             </div>
           </aside>
         </div>
       </div>
-
 
       {/* WATCH CAMPUS VIDEO BUTTON: DESKTOP ONLY */}
 
