@@ -81,7 +81,7 @@ const PERFORMANCE_STATS = [
     value: "22+",
     unit: "",
     label: "Years Excellence",
-    note: "Founded in 2002",
+    note: "Founded in 2009",
     highlight: false,
   },
   {
@@ -324,7 +324,7 @@ export default function HeroSection() {
           {/* Established Badge */}
           <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD21F]/70 bg-[#640619]/80 px-3.5 py-1.5 text-[11px] font-bold text-[#FFD21F] shadow-[0_4px_14px_rgba(0,0,0,0.3)] backdrop-blur-md sm:text-xs">
             <Sparkles className="h-3.5 w-3.5 text-[#FFD21F]" />
-            <span>ESTABLISHED 2002 • GNCSGI</span>
+            <span>ESTABLISHED 2009 • GNCSGI</span>
           </span>
 
           {/* Affiliation Badge */}
@@ -404,7 +404,7 @@ export default function HeroSection() {
                           EST.
                         </span>
                         <span className="text-[10px] font-black text-[#E9C477]">
-                          2002
+                          2009
                         </span>
                       </div>
                     </div>

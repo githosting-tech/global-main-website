@@ -342,7 +342,7 @@ export default function WhyChooseSection() {
                         {/* Footer */}
                         <div className="relative mt-5 pt-4 border-t border-[#C5A15B]/30 flex items-center justify-between">
                           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A18A66]">
-                            Excellence Since 2002
+                            Excellence Since 2009
                           </span>
                           <Link
                             href={item.link}

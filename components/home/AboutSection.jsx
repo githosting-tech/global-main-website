@@ -117,7 +117,7 @@ export default function AboutSection() {
             <Reveal delay={100}>
               <div className="relative pl-5 border-l-2 border-[#C5A15B]/60">
                 <p className="text-sm sm:text-base text-[#77727A] leading-relaxed">
-                  Founded in 2002 under the visionary leadership of <strong className="text-[#242126]">Global Nature Care Sangathan&apos;s Group of Institutions (GNCSGI)</strong>, Baderia Global Institute of Engineering &amp; Management has grown into one of Madhya Pradesh&apos;s premier technical education landmarks. Situated on a serene 45-acre green campus along Patan Bypass in Jabalpur, the institute is approved by <strong className="text-[#242126]">AICTE New Delhi</strong> and affiliated to <strong className="text-[#242126]">RGPV Bhopal</strong> and <strong className="text-[#242126]">RDVV Jabalpur</strong>.
+                  Founded in 2009 under the visionary leadership of <strong className="text-[#242126]">Global Nature Care Sangathan&apos;s Group of Institutions (GNCSGI)</strong>, Baderia Global Institute of Engineering &amp; Management has grown into one of Madhya Pradesh&apos;s premier technical education landmarks. Situated on a serene 45-acre green campus along Patan Bypass in Jabalpur, the institute is approved by <strong className="text-[#242126]">AICTE New Delhi</strong> and affiliated to <strong className="text-[#242126]">RGPV Bhopal</strong> and <strong className="text-[#242126]">RDVV Jabalpur</strong>.
                 </p>
               </div>
             </Reveal>

@@ -170,7 +170,7 @@ export default function Footer() {
 
             {/* College Description */}
             <p className="text-xs leading-[1.9] text-white">
-              Established in 2002 under the aegis of Global Nature Care
+              Established in 2009 under the aegis of Global Nature Care
               Sangathan&apos;s Group of Institutions (GNCSGI), Baderia Global is
               a leading center of technical and managerial education in central
               India, committed to academic rigor, cutting-edge research, and

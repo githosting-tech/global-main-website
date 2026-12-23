@@ -160,7 +160,7 @@ export default function StatsSection() {
             </div>
 
             <p className="mx-auto mt-5 max-w-2xl border-[#C5A15B]/60 text-sm leading-7 text-[#77727A] sm:text-base">
-              Demonstrating academic consistency, research outcomes, and corporate recruitment excellence since 2002.
+              Demonstrating academic consistency, research outcomes, and corporate recruitment excellence since 2009.
             </p>
 
           </div>
@@ -260,7 +260,7 @@ export default function StatsSection() {
             <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#D8C39B]" />
 
             <span className="rounded-full border border-[#D9BD86]/50 bg-white/80 px-4 py-1.5 text-[9px] font-bold uppercase tracking-[0.25em] text-[#A18A66] shadow-sm backdrop-blur">
-              Excellence Since 2002
+              Excellence Since 2009
             </span>
 
             <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#D8C39B]" />

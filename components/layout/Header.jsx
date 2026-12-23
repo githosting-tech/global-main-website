@@ -432,7 +432,7 @@ export default function Header() {
             <div className="bgi-brand-top truncate">
               <span>BADERIA GROUP</span>
               <i className="shrink-0" />
-              <span style={{ color: "#77727a" }}>Estd. 2002</span>
+              <span style={{ color: "#77727a" }}>Estd. 2009</span>
             </div>
 
             {/* Second: College Name */}

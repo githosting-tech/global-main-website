@@ -58,7 +58,7 @@ const journey = [
     text: "Global Nature Care Sangathan (GNCS), Jabalpur is founded to promote quality education in technical, medical and management fields.",
   },
   {
-    year: "2002",
+    year: "2009",
     title: "The college opens",
     text: "Baderia Global Institute of Engineering & Management is established under the trust.",
   },
