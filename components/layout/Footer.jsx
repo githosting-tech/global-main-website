@@ -180,8 +180,8 @@ export default function Footer() {
             {/* Institutional Highlights */}
             <div className="flex flex-wrap gap-2 pt-1">
               <span className="rounded-full border border-[#C5A15B]/35 bg-[#C5A15B]/10 px-3 py-1.5 text-[10px] font-bold text-[#F0D69B] shadow-sm">
-                22+ Years Legacy
-              </span>
+              {new Date().getFullYear() - 2009}+ Years Legacy
+            </span>
 
               <span className="rounded-full border border-[#C5A15B]/35 bg-[#720D27]/50 px-3 py-1.5 text-[10px] font-bold text-[#F0D69B] shadow-sm">
                 ₹46.71 LPA Highest CTC

@@ -67,7 +67,7 @@ const PERFORMANCE_STATS = [
     value: "₹46.71",
     unit: "LPA",
     label: "Highest CTC",
-    note: "Geipal International Offer",
+    note: "Gitpod International Offer",
     highlight: true,
   },
   {

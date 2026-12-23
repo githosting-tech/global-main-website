@@ -47,7 +47,11 @@ const smallGrid = {
 };
 
 export default function PolytechnicDeptPage() {
-  const prog = programsData.find((p) => p.id === "polytechnic");
+  const polytechnicPrograms = programsData.filter(
+  (p) => p.category === "Diploma" && p.level === "Diploma (Polytechnic)"
+);
+
+const prog = polytechnicPrograms[0];
 
   const branches = [
     {
@@ -62,12 +66,12 @@ export default function PolytechnicDeptPage() {
       desc: "Machine shop practice, CNC operation, lathe turning, welding, CAD drafting, and manufacturing technology.",
       icon: Cog,
     },
-    {
-      name: "Diploma in Civil Engineering",
-      seats: "60 Seats",
-      desc: "Site construction supervision, survey instruments, concrete testing, building drawing, and CAD drafting.",
-      icon: Building2,
-    },
+    // {
+    //   name: "Diploma in Civil Engineering",
+    //   seats: "60 Seats",
+    //   desc: "Site construction supervision, survey instruments, concrete testing, building drawing, and CAD drafting.",
+    //   icon: Building2,
+    // },
   ];
 
   return (
@@ -222,10 +226,10 @@ export default function PolytechnicDeptPage() {
                   </span>
                   <div className="text-xs">
                     <strong className="text-white block leading-tight">
-                      180 Total Seats
+                      120 Total Seats
                     </strong>
                     <span className="text-[10px] text-white/70">
-                      CSE • Mechanical • Civil
+                      CSE • Mechanical
                     </span>
                   </div>
                 </div>

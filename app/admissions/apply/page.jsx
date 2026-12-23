@@ -504,13 +504,17 @@ export default function ApplyPage() {
                         <option>B.Tech Civil Engineering</option>
                         <option>B.Tech Mechanical Engineering</option>
                         <option>B.Tech Electronics & Communication Engineering</option>
+
                         <option>Master of Business Administration (MBA Dual Specialization)</option>
                         <option>MBA in Hospital Administration</option>
+
                         <option>M.Tech Computer Science & Engineering</option>
                         <option>M.Tech Structural Engineering</option>
+                        <option>M.Tech Data Science</option>
+                        <option>M.Tech Embedded Systems</option>
+
                         <option>Polytechnic Diploma in Computer Science</option>
                         <option>Polytechnic Diploma in Mechanical Engineering</option>
-                        <option>Polytechnic Diploma in Civil Engineering</option>
                       </select>
                     </div>
 
