@@ -514,7 +514,7 @@ export default function GrievancePage() {
                 <div className="relative space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-[#F9EDEF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A30D2D]">
-                      Women Safety
+                      Women's Safety
                     </span>
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBF3E2] to-[#F2E3BE] text-[#8C6A22] ring-1 ring-[#C5A15B]/40">
                       <ShieldCheck className="h-4 w-4" />

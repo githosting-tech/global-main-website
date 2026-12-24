@@ -78,7 +78,7 @@ export default function StorySection() {
 
             {/* floating years card */}
             <div className="absolute bottom-6 left-2 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-black/5 sm:left-0">
-              <span className="font-serif text-4xl font-black leading-none text-[#A30D2D]">22+</span>
+              <span className="font-serif text-4xl font-black leading-none text-[#A30D2D]">${new Date().getFullYear() - 2009}+</span>
               <span className="text-xs font-semibold leading-tight text-[#14070B]">
                 years of
                 <br />

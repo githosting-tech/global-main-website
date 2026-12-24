@@ -480,7 +480,7 @@ export default function Header() {
                 className="bgi-admission-btn whitespace-nowrap text-[11px] xl:text-xs px-2 xl:px-3 py-1.5"
               >
                 <GraduationCap size={15} className="animate-bounce shrink-0" />
-                <span>Admission Open 2026</span>
+                <span>Admissions 2026–27</span>
               </Link>
 
               <Link

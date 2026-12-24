@@ -166,7 +166,7 @@ export default function CareerClient() {
         ]}
         badge="Careers at Baderia Global"
         title="Build Your Career With BGIEM Jabalpur"
-        subtitle="Join Baderia Global Institute of Engineering & Management — a NAAC B+ Accredited institution nurturing future engineers, technologists, and management leaders since 2002."
+        subtitle="Join Baderia Global Institute of Engineering & Management — a NAAC B+ Accredited institution nurturing future engineers, technologists, and management leaders since 2009."
         watermark="CAREERS"
         pillText="Hiring Active"
         cardEyebrow="HR & Recruitment"

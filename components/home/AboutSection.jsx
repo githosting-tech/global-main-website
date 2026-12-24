@@ -270,7 +270,7 @@ export default function AboutSection() {
                     </span>
                   </div>
                   <span className="text-[10px] font-bold text-[#8a6a2a] uppercase tracking-wider bg-gradient-to-r from-[#FBF3E3] to-[#F4E4BD] border border-[#C5A15B]/40 px-2.5 py-1 rounded-md whitespace-nowrap">
-                    Director Note
+                    Director's Note
                   </span>
                 </div>
                 <p className="relative text-xs text-[#77727A] italic leading-relaxed">

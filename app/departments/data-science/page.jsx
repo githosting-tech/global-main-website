@@ -199,7 +199,7 @@ export default function DataScienceDeptPage() {
                       Visual Intelligence
                     </strong>
                     <span className="text-[10px] text-white/70">
-                      Python, R & PowerBI
+                      Python, R & Power BI
                     </span>
                   </div>
                 </div>

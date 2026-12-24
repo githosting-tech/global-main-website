@@ -69,7 +69,7 @@ export default function AdmissionsPage() {
     "M.P. Domicile / Resident Certificate (Mandatory for State Quota / Scholarships)",
     "Caste Certificate (SC / ST / OBC Non-Creamy Layer) issued by competent SDM/Tehsildar",
     "Current Family Income Certificate (For scholarship & fee concession eligibility)",
-    "Aadhar Card of Candidate & Father / Mother",
+    "Aadhaar Card of Candidate & Father / Mother",
     "Recent Passport Size Color Photographs (6 copies with white background)"
   ];
 
