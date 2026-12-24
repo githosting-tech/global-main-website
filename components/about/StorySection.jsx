@@ -69,11 +69,11 @@ export default function StorySection() {
                 </defs>
                 <text fontSize="11" fontWeight="700" letterSpacing="2" fill="#DFC285">
                   <textPath href="#about-seal-path" textLength="490" lengthAdjust="spacing">
-                    TRUST FOUNDED 1999 ◆ GLOBAL NATURE CARE SANGATHAN ◆
+                    TRUST FOUNDED 2009 ◆ GLOBAL NATURE CARE SANGATHAN ◆
                   </textPath>
                 </text>
               </svg>
-              <span className="font-serif text-xl font-black sm:text-2xl">1999</span>
+              <span className="font-serif text-xl font-black sm:text-2xl">2009</span>
             </div>
 
             {/* floating years card */}
@@ -106,7 +106,7 @@ export default function StorySection() {
                 was established by{" "}
                 <strong className="text-[#14070B]">Global Nature Care Sangathan (GNCS), Jabalpur</strong>{" "}
                 to promote quality education in technical, medical and management fields. The trust
-                was founded in 1999 and has set up several educational institutes since.
+                was founded in 2009 and has set up several educational institutes since.
               </p>
               <p>
                 The college is self-financed and affiliated to{" "}

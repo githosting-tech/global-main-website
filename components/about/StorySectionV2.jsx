@@ -88,7 +88,7 @@ export default function StorySection() {
                   Founded
                 </span>
                 <span className="font-serif text-[25px] font-bold">
-                  1999
+                  2009
                 </span>
                 <span className="text-[7px] tracking-widest">
                   GNCS
