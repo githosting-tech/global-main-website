@@ -313,7 +313,7 @@ export default function CivilEngineeringDeptPage() {
                   planners to shape resilient modern cities. Affiliated with
                   RGPV Bhopal and approved by AICTE, the department offers
                   B.Tech in Civil Engineering, M.Tech in Structural
-                  Engineering, and Polytechnic Diploma programs.
+                  Engineering programs.
                 </p>
                 <p className="text-sm sm:text-[15px] text-[#77727A] leading-[1.9]">
                   The department also undertakes official structural auditing
