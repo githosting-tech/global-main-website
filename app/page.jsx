@@ -17,6 +17,8 @@ import { getPageSeo } from "@/lib/seo/pageMetadata";
 import { INSTITUTION_NAME, SITE_NAME, SITE_URL } from "@/lib/seo/siteConfig";
 import { collegeData } from "@/lib/data/collegeData";
 
+import AlumniPopup from "@/components/home/AlumniPopup";
+
 export const metadata = getPageSeo("/");
 
 const organizationSchema = {
@@ -70,6 +72,9 @@ const websiteSchema = {
 export default function HomePage() {
   return (
     <>
+
+    <AlumniPopup />
+    
       <JsonLd data={organizationSchema} />
       <JsonLd data={websiteSchema} />
       {/* Section 3: Hero section */}

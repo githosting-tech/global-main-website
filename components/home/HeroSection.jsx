@@ -77,13 +77,13 @@ const PERFORMANCE_STATS = [
     note: "250+ Visiting MNCs",
     highlight: false,
   },
-  {
-    value: "22+",
-    unit: "",
-    label: "Years Excellence",
-    note: "Founded in 2009",
-    highlight: false,
-  },
+ {
+  value: `${new Date().getFullYear() - 2009}+`,
+  unit: "",
+  label: "Years Excellence",
+  note: "Founded in 2009",
+  highlight: false,
+},
   {
     value: "45+",
     unit: "Acres",
