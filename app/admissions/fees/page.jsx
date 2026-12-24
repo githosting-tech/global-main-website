@@ -36,27 +36,32 @@ const outlineText = {
 
 export default function FeesPage() {
 
+
 const feeTable = [
-  { course: "B.Tech in Computer Science & Engineering", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "180 Seats" },
-  { course: "B.Tech in CSE (AI & Machine Learning)", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
+  // B.Tech Courses
+  { course: "B.Tech in Computer Science & Engineering", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "300 Seats" },
+  { course: "B.Tech in CSE (AI & Machine Learning)", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "300 Seats" },
   { course: "B.Tech in CSE (IoT & Cyber Security)", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
   { course: "B.Tech in CSE (Data Science)", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
-  { course: "B.Tech in Civil Engineering", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
-  { course: "B.Tech in Mechanical Engineering", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
+  { course: "B.Tech in Civil Engineering", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "30 Seats" },
+  { course: "B.Tech in Mechanical Engineering", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "30 Seats" },
   { course: "B.Tech in Electronics & Communication", duration: "4 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
-  { course: "Master of Business Administration (MBA)", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "120 Seats" },
+
+  // MBA Courses
+  { course: "Master of Business Administration (MBA)", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "420 Seats" },
   { course: "MBA in Hospital Administration", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
 
   // M.Tech Courses
   { course: "M.Tech in Computer Science & Engineering", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "24 Seats" },
-  { course: "M.Tech in Structural Engineering", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "30 Seats" },
-  { course: "M.Tech in Data Science", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "30 Seats" },
   { course: "M.Tech in Embedded Systems", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "24 Seats" },
+  { course: "M.Tech in Structural Engineering", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "30 Seats" },
+  { course: "M.Tech in Data Sciences", duration: "2 Years", tuitionPerYear: "As per AFRC MP norms", intake: "30 Seats" },
 
   // Polytechnic Diploma Courses
   { course: "Diploma in Computer Science Engineering", duration: "3 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" },
   { course: "Diploma in Mechanical Engineering", duration: "3 Years", tuitionPerYear: "As per AFRC MP norms", intake: "60 Seats" }
 ];
+
 
 
   return (

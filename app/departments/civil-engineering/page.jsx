@@ -630,8 +630,7 @@ export default function CivilEngineeringDeptPage() {
                   Build the Infrastructure of the Future
                 </h4>
                 <p className="text-xs sm:text-sm text-white/80 mt-1.5">
-                  Admissions open for B.Tech &amp; Polytechnic Diploma in Civil
-                  Engineering.
+                  Admissions open for B.Tech Civil Engineering.
                 </p>
               </div>
             </div>
