@@ -270,16 +270,22 @@ export default function ContactMapSection() {
                         >
                           <option>B.Tech Computer Science &amp; Engineering</option>
                           <option>B.Tech CSE (AI &amp; Machine Learning)</option>
-                          <option>B.Tech CSE (IoT &amp; Cyber Security)</option>
+                          <option>B.Tech CSE (IoT &amp; Cyber Security including Blockchain)</option>
                           <option>B.Tech CSE (Data Science)</option>
                           <option>B.Tech Civil Engineering</option>
                           <option>B.Tech Mechanical Engineering</option>
-                          <option>B.Tech Electronics &amp; Communication</option>
+                          <option>B.Tech Electronics &amp; Communication Engineering</option>
+
                           <option>MBA (Dual Specialization: Mkt, Fin, HR)</option>
                           <option>MBA (Hospital Administration)</option>
-                          <option>M.Tech Computer Science</option>
+
+                          <option>M.Tech Computer Science &amp; Engineering</option>
                           <option>M.Tech Structural Engineering</option>
-                          <option>Polytechnic Diploma in Engineering</option>
+                          <option>M.Tech Embedded Systems</option>
+                          <option>M.Tech Data Sciences</option>
+
+                          <option>Polytechnic Diploma in Computer Science</option>
+                          <option>Polytechnic Diploma in Mechanical Engineering</option>
                         </select>
                       </div>
 

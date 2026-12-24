@@ -33,8 +33,8 @@ export default function JourneyTabs({ items }) {
         {items.map((item, idx) => {
           const selected = idx === i;
           return (
-            <button
-              key={item.year}
+           <button
+              key={`${item.year}-${idx}`}
               id={`journey-tab-${idx}`}
               role="tab"
               type="button"

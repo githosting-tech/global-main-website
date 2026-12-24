@@ -130,7 +130,7 @@ export default function StorySection() {
 
                 <div className="mt-3 flex items-end gap-3">
                   <span className="font-serif text-[62px] font-bold leading-none tracking-tight text-[#941B36] sm:text-[70px]">
-                    ${new Date().getFullYear() - 2009}+
+                    {new Date().getFullYear() - 2009}+
                   </span>
                   <span className="pb-2 text-[12px] leading-5 text-[#74686A]">
                     Years of institutional<br />journey

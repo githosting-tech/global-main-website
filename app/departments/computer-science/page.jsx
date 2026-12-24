@@ -307,7 +307,8 @@ export default function ComputerScienceDeptPage() {
                   institute. Approved by AICTE and affiliated to RGPV Bhopal,
                   the department offers comprehensive undergraduate (B.Tech in
                   CSE, AI/ML, Cyber Security, Data Science), postgraduate
-                  (M.Tech CSE), and polytechnic diploma programs.
+                  (M.Tech CSE and M.Tech Data Sciences), and polytechnic
+                  diploma programs.
                 </p>
                 <p className="text-sm sm:text-[15px] text-[#77727A] leading-[1.9]">
                   With over 180 networked computing terminals, dedicated NVIDIA

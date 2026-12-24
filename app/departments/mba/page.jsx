@@ -680,7 +680,7 @@ export default function MbaDeptPage() {
                   Launch an Accelerating Corporate Management Career
                 </h4>
                 <p className="text-xs sm:text-sm text-white/80 mt-1.5">
-                  Admissions open for MBA Dual Specialization (120 Seats)
+                  Admissions open for MBA Dual Specialization (420 Seats)
                   through CMAT / Graduation Merit.
                 </p>
               </div>
