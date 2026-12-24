@@ -31,7 +31,7 @@ const approvals = [
     title: "All India Council for Technical Education, New Delhi",
     desc: "Approved by statutory council under the Ministry of Education, Govt. of India, for offering Bachelor of Technology (B.Tech), Master of Technology (M.Tech), and Polytechnic Diploma courses in all engineering branches.",
     footLabel: "Permanent AICTE Institute ID:",
-    footValue: "1-4198231",
+    footValue: "1-3130963",
     Icon: Landmark,
   },
   {

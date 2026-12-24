@@ -273,56 +273,50 @@ export default function NaacClient() {
                 </div>
 
                 {/* Right: seal + PDF */}
-                <div className="space-y-6 lg:col-span-5">
-                  {/* Rotating seal */}
-                  <div className="n-float mx-auto flex h-44 w-44 items-center justify-center sm:h-52 sm:w-52">
-                    <div className="relative h-full w-full">
-                      <div className="absolute -inset-4 rounded-full bg-[#E6C677]/30 blur-2xl" />
-                      <div
-                        className="n-spin absolute inset-0 rounded-full"
-                        style={{
-                          background:
-                            "conic-gradient(from 0deg,#F7E3A8,#C5A15B,#fff3c9,#A30D2D,#F7E3A8)",
-                        }}
-                      />
-                      <div className="n-spin-rev absolute inset-2 rounded-full border-2 border-dashed border-[#2A050F]/50" />
-                      <div className="absolute inset-4 flex flex-col items-center justify-center rounded-full border-4 border-[#F7E3A8] bg-gradient-to-br from-[#2A050F] via-[#720D27] to-[#A30D2D] text-center shadow-inner">
-                        <Award className="h-5 w-5 text-[#F7E3A8]" />
-                        <span className="font-serif text-5xl font-black leading-none text-[#F7E3A8] sm:text-6xl">
-                          {cert.grade}
-                        </span>
-                        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/90">
-                          CGPA {cert.cgpa}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                
+{/* Right: Official NAAC Logo + PDF */}
+<div className="space-y-6 lg:col-span-5">
 
-                  {/* PDF viewer */}
-                  <div className="overflow-hidden rounded-2xl border-2 border-[#E6C677]/50 bg-[#FAF8F8] shadow-2xl">
-                    <div className="flex items-center justify-between border-b border-[#C5A15B]/30 bg-gradient-to-r from-[#FFF6DD] to-white px-4 py-3 text-xs">
-                      <span className="flex items-center gap-2 font-bold text-[#12395B]">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A30D2D]/10">
-                          <Calendar className="h-3.5 w-3.5 text-[#A30D2D]" />
-                        </span>
-                        Certificate of Accreditation
-                      </span>
-                      <a
-                        href={cert.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-full bg-[#A30D2D] px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#12395B]"
-                      >
-                        Fullscreen
-                      </a>
-                    </div>
-                    <iframe
-                      src={cert.pdfUrl}
-                      title="BGIEM NAAC Accreditation Certificate"
-                      className="h-[380px] w-full"
-                    />
-                  </div>
-                </div>
+ 
+{/* Official NAAC B+ Accreditation Logo */}
+<div className="n-float flex w-full items-center justify-center px-2 sm:px-4">
+  <img
+    src="/images/NAAC-Grade.webp"
+    alt="NAAC B+ Accreditation"
+    className="h-auto w-full max-w-[300px] object-contain"
+    loading="eager"
+  />
+</div>
+
+
+  {/* PDF Viewer */}
+  <div className="overflow-hidden rounded-2xl border-2 border-[#E6C677]/50 bg-[#FAF8F8] shadow-2xl">
+    <div className="flex items-center justify-between border-b border-[#C5A15B]/30 bg-gradient-to-r from-[#FFF6DD] to-white px-4 py-3 text-xs">
+      <span className="flex items-center gap-2 font-bold text-[#12395B]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A30D2D]/10">
+          <Calendar className="h-3.5 w-3.5 text-[#A30D2D]" />
+        </span>
+        Certificate of Accreditation
+      </span>
+
+      <a
+        href={cert.pdfUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded-full bg-[#A30D2D] px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#12395B]"
+      >
+        Fullscreen
+      </a>
+    </div>
+
+    <iframe
+      src={cert.pdfUrl}
+      title="BGIEM NAAC Accreditation Certificate"
+      className="h-[380px] w-full"
+    />
+  </div>
+</div>
+
               </div>
             </div>
           </div>
