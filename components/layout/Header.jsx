@@ -491,14 +491,14 @@ export default function Header() {
                 <ArrowRight size={13} className="shrink-0" />
               </Link>
 
-              <Link
+              {/* <Link
                 href="/login"
                 className="bgi-login-btn shrink-0"
                 aria-label="Administrator Login"
                 title="Administrator Login"
               >
                 <LogIn size={15} />
-              </Link>
+              </Link> */}
             </div>
           </div>
 
