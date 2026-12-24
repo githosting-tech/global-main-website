@@ -53,15 +53,37 @@ export default function ApplyPage() {
   const [loading, setLoading] = useState(false);
   const [refId, setRefId] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setRefId("BGIEM-2026-" + Math.floor(100000 + Math.random() * 900000));
-      setSubmitted(true);
-    }, 700);
-  };
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+
+  try {
+    const response = await fetch("/api/admissions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Application submission failed.");
+    }
+
+    setRefId(result.applicationNo);
+    setSubmitted(true);
+
+  } catch (error) {
+    console.error("Admission submission error:", error);
+    alert(error.message || "Something went wrong. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const heroBadges = [
     { icon: Award, label: "DTE Code: 0188" },
@@ -510,7 +532,7 @@ export default function ApplyPage() {
 
                         <option>M.Tech Computer Science & Engineering</option>
                         <option>M.Tech Structural Engineering</option>
-                        <option>M.Tech Data Science</option>
+                        <option>M.Tech Data Sciences</option>
                         <option>M.Tech Embedded Systems</option>
 
                         <option>Polytechnic Diploma in Computer Science</option>
