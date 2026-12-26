@@ -282,7 +282,7 @@ export default function AboutPage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#C5A15B_1px,transparent_1px)] [background-size:26px_26px] opacity-10" />
         <dl className="relative mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
           {[
-            { k: "Trust founded", v: <span className="tabular-nums">1999</span> },
+            { k: "Trust founded", v: <span className="tabular-nums">2009</span> },
             { k: "Departments", v: <CountUp end={5} /> },
             { k: "Programmes offered", v: <CountUp end={16} /> },
             {
@@ -436,7 +436,7 @@ export default function AboutPage() {
                   <Landmark className="h-7 w-7 text-[#DFC285]" />
                   <p className="mt-4 font-serif text-2xl font-bold">Governing council &amp; trust</p>
                   <p className="mt-3 text-sm leading-7 text-white/85">
-                    Global Nature Care Sangathan (GNCS), Jabalpur, founded in 1999.
+                    Global Nature Care Sangathan (GNCS), Jabalpur, founded in 2009.
                   </p>
                 </div>
                 <span className="relative mt-6 inline-flex items-center gap-2 text-sm font-bold">
