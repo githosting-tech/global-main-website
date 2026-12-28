@@ -15,7 +15,7 @@ const SLIDES = [
   { short: "Hackathons", title: "Technical festivals and hackathons", image: "/images/home/hero/hackathon.webp" },
   { short: "Labs", title: "Classrooms, laboratories and practical sessions", image: "/images/home/hero/labs.webp" },
   { short: "Academies", title: "AWS Academy and active learning academies", image: "/images/home/hero/academies.webp", academies: true },
-  { short: "Placements", title: "Placements and student achievements", image: "/images/home/hero/placement.webp", contain: true },
+  { short: "Placements", title: "Placements and student achievements", image: "/images/home/hero/placement.webp" },
   { short: "NCC & Sports", title: "NCC and sports", image: "/images/home/hero/ncc-sports.webp" },
   { short: "Umang", title: "Umang annual cultural festival", image: "/images/home/hero/umang.webp" },
 ];
@@ -92,7 +92,7 @@ export default function HeroSection() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-3/5 bg-gradient-to-t from-black/75 to-transparent lg:block" />
 
         {/* Opening window: the first photograph seen through GLOBAL */}
-        {intro && (
+        {/* {intro && (
           <div className="window pointer-events-none absolute inset-0 z-10" onAnimationEnd={() => setIntro(false)} aria-hidden="true">
             <svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" className="h-full w-full overflow-visible">
               <mask id="global-window" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">
@@ -100,6 +100,20 @@ export default function HeroSection() {
                 <text x="500" y="270" textAnchor="middle" textLength="940" lengthAdjust="spacingAndGlyphs" fontSize="240" fontWeight="900" fontFamily="'Arial Black', Arial, sans-serif" fill="black">GLOBAL</text>
               </mask>
               <rect x="-3000" y="-3000" width="7000" height="7000" fill="#FBF6EC" mask="url(#global-window)" />
+            </svg>
+          </div>
+        )} */}
+        {intro && (
+          <div className="window pointer-events-none absolute inset-0 z-10" onAnimationEnd={() => setIntro(false)} aria-hidden="true">
+            <svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" className="h-full w-full overflow-visible">
+              <mask id="global-window" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">
+                <rect x="-3000" y="-3000" width="7000" height="7000" fill="white" />
+                <text x="500" y="285" textAnchor="middle" textLength="940" lengthAdjust="spacingAndGlyphs" fontSize="240" fontWeight="900" fontFamily="'Arial Black', Arial, sans-serif" fill="black">GLOBAL</text>
+              </mask>
+              <rect x="-3000" y="-3000" width="7000" height="7000" fill="#FBF6EC" mask="url(#global-window)" />
+
+              <text x="500" y="85" textAnchor="middle" textLength="460" fontSize="72" fontWeight="900" fontFamily="Arial, sans-serif" fill="#8A0A22">BADERIA</text>
+              <text x="500" y="365" textAnchor="middle" textLength="420" fontSize="56" fontWeight="700" fontFamily="Arial, sans-serif" fill="#8A0A22">THE BEST</text>
             </svg>
           </div>
         )}
