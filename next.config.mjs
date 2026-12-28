@@ -6,10 +6,10 @@ const nextConfig = {
 
   images: {
     formats: ["image/avif", "image/webp"],
-    qualities: [75, 85],
+    qualities: [75, 95],
   },
 
-  allowedDevOrigins: ["192.168.2.9"],
+  allowedDevOrigins: ["192.168.2.19"],
 
   experimental: {
     cpus: 1,
