@@ -583,6 +583,21 @@ export default function Footer() {
             </div>
           </div>
         </div>
+            </div>
+
+      {/* ==========================================
+          WEBSITE DEVELOPMENT CREDIT BAR
+      ========================================== */}
+
+      <div className="relative z-10 border-t border-[#C5A15B]/20 bg-[#0D060A]/95 px-4 py-3">
+        <p className="text-center text-[11px] leading-relaxed text-white sm:text-xs">
+          Website Designed &amp; Developed by{" "}
+          <span className="font-bold text-[#E6C984]">
+            Prakhar Upman
+          </span>
+          <span className="mx-1.5 text-[#C5A15B]">|</span>
+          Jabalpur, Madhya Pradesh
+        </p>
       </div>
     </footer>
   );
