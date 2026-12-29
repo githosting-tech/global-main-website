@@ -7,7 +7,8 @@ import {
   CheckCircle2, Search, Sparkles, Filter,
   BookOpen, Award, Home, ChevronRight, Cpu, Landmark, FileText
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
 /* Decorative patterns (pure CSS) */
 const gridPattern = {
@@ -23,20 +24,23 @@ const dotPattern = {
   backgroundSize: "22px 22px"
 };
 
+const EMPTY_PROGRAMS = [];
+
 export default function CoursesCatalogPage() {
+  const { data: programsData } = useApiData(getPrograms, EMPTY_PROGRAMS);
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
 
   const filtered = programsData.filter((item) => {
     const matchesFilter = 
       filter === "all" ? true :
-      filter === "btech" ? item.level.includes("B.Tech") :
-      filter === "pg" ? (item.category === "Management" || item.level.includes("M.Tech")) :
+      filter === "btech" ? (item.level || "").includes("B.Tech") :
+      filter === "pg" ? (item.category === "Management" || (item.level || "").includes("M.Tech")) :
       filter === "diploma" ? item.category === "Diploma" : true;
 
     const matchesSearch = 
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.department.toLowerCase().includes(searchTerm.toLowerCase());
+      (item.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.department || "").toLowerCase().includes(searchTerm.toLowerCase());
 
     return matchesFilter && matchesSearch;
   });

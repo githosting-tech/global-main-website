@@ -5,9 +5,19 @@ import {
   Building2, BookOpen, ShieldCheck, Bus, 
   Coffee, Trophy, ArrowRight, Sparkles, CheckCircle2 
 } from "lucide-react";
-import { facilitiesData } from "@/lib/data/facilitiesData";
+import { getFacilities } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
-export default function CampusInfrastructureSection() {
+const EMPTY_FACILITIES = [];
+
+export default function CampusInfrastructureSection({
+  facilitiesData: initialFacilitiesData,
+}) {
+  const { data: facilitiesData } = useApiData(
+    getFacilities,
+    EMPTY_FACILITIES,
+    initialFacilitiesData
+  );
   const iconMap = {
     BookOpen: <BookOpen className="w-5 h-5 text-[#A30D2D]" />,
     Shield: <ShieldCheck className="w-5 h-5 text-[#A30D2D]" />,

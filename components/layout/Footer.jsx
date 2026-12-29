@@ -21,9 +21,13 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 export default function Footer() {
+  const { collegeData } = useSiteData();
+  const phones = collegeData?.contact?.phones || [];
+  const emails = collegeData?.contact?.emails || {};
+  const socialLinks = collegeData?.contact?.socialLinks || {};
   const currentYear = new Date().getFullYear();
 
   const footerHeading =
@@ -203,7 +207,7 @@ export default function Footer() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {Object.entries(collegeData.contact.socialLinks).map(
+                {Object.entries(socialLinks).map(
                   ([network, url]) => {
                     const socialConfig = {
                       facebook: {
@@ -463,17 +467,17 @@ export default function Footer() {
 
                 <div className="space-y-1">
                   <a
-                    href={`tel:${collegeData.contact.phones[0]}`}
+                    href={phones[0] ? `tel:${phones[0]}` : "#"}
                     className="block font-semibold text-white/90 transition-colors hover:text-[#E6C984]"
                   >
-                    {collegeData.contact.phones[0]}
+                    {phones[0] || ""}
                   </a>
 
                   <a
-                    href={`tel:${collegeData.contact.phones[1]}`}
+                    href={phones[1] ? `tel:${phones[1]}` : "#"}
                     className="block font-semibold text-white/90 transition-colors hover:text-[#E6C984]"
                   >
-                    {collegeData.contact.phones[1]}
+                    {phones[1] || ""}
                   </a>
 
                   <span className="block text-[11px] text-white/60">
@@ -490,17 +494,17 @@ export default function Footer() {
 
                 <div className="min-w-0 space-y-1">
                   <a
-                    href={`mailto:${collegeData.contact.emails.admissions}`}
+                    href={emails.admissions ? `mailto:${emails.admissions}` : "#"}
                     className="block break-all font-medium text-white/90 transition-colors hover:text-[#E6C984]"
                   >
-                    {collegeData.contact.emails.admissions}
+                    {emails.admissions || ""}
                   </a>
 
                   <a
-                    href={`mailto:${collegeData.contact.emails.general}`}
+                    href={emails.general ? `mailto:${emails.general}` : "#"}
                     className="block break-all text-white/60 transition-colors hover:text-[#E6C984]"
                   >
-                    {collegeData.contact.emails.general}
+                    {emails.general || ""}
                   </a>
                 </div>
               </div>
@@ -512,7 +516,7 @@ export default function Footer() {
                 </span>
 
                 <span className="text-[11px] leading-relaxed text-white">
-                  {collegeData.contact.workingHours}
+                  {collegeData?.contact?.workingHours || ""}
                 </span>
               </div>
 

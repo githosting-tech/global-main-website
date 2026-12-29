@@ -4,7 +4,6 @@ import {
   FileText, ShieldCheck, Phone, HelpCircle,
   Home, ChevronRight, Sparkles, Landmark, ExternalLink, BadgeCheck
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/admissions/education-loan");

@@ -4,7 +4,7 @@ import {
   Home, ChevronRight, Brain, Clock, Users, Landmark, FileText,
   GraduationCap, Briefcase, Terminal
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/aiml");
@@ -29,8 +29,9 @@ const smallGrid = {
   backgroundSize: "34px 34px"
 };
 
-export default function AIMLDeptPage() {
-  const prog = programsData.find((p) => p.id === "aiml");
+export default async function AIMLDeptPage() {
+  const programsData = await getPrograms();
+  const prog = programsData.find((p) => p.id === "aiml") || { highlights: [], careers: [] };
 
   return (
     <>

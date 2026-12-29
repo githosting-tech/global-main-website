@@ -17,7 +17,7 @@ import {
   LogIn,
 } from "lucide-react";
 
-import { navigationData } from "@/lib/data/navigationData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 import MobileDrawer from "./MobileDrawer";
 import "./Header.css";
 
@@ -46,6 +46,7 @@ const getIcon = (title = "") => {
 };
 
 export default function Header() {
+  const { navigationData } = useSiteData();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);

@@ -12,7 +12,6 @@ import {
   ArrowRight,
   Navigation,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/campus/transport");

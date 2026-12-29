@@ -12,12 +12,13 @@ import {
   ChevronRight,
   FlaskConical,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/campus/laboratories");
 
-export default function LaboratoriesPage() {
+export default async function LaboratoriesPage() {
+  const departmentsData = await getDepartments();
   const totalLabs = departmentsData.reduce(
     (sum, dept) => sum + dept.laboratories.length,
     0

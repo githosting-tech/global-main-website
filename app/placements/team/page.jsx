@@ -12,9 +12,11 @@ import {
   Building2,
   Settings,
 } from "lucide-react";
-import { placementsData } from "@/lib/data/placementsData";
-import { collegeData } from "@/lib/data/collegeData";
-import { teamMembers } from "@/lib/data/placementTeamData";
+import {
+  getCollegeData,
+  getPlacementsData,
+  getPlacementTeam,
+} from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/placements/team");
@@ -369,7 +371,12 @@ function TeamCard({ m }) {
   );
 }
 
-export default function PlacementTeamPage() {
+export default async function PlacementTeamPage() {
+  const [placementsData, collegeData, teamMembers] = await Promise.all([
+    getPlacementsData(),
+    getCollegeData(),
+    getPlacementTeam(),
+  ]);
 
   const spotlight = teamMembers.slice(0, 3);
 

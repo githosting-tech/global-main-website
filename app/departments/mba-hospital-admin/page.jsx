@@ -21,7 +21,7 @@ import {
   Cross,
   ClipboardPlus,
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/mba-hospital-admin");
@@ -47,8 +47,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function MbaHospitalAdminPage() {
-  const prog = programsData.find((p) => p.id === "mba-hospital");
+export default async function MbaHospitalAdminPage() {
+  const programsData = await getPrograms();
+  const prog = programsData.find((p) => p.id === "mba-hospital") || { highlights: [], careers: [] };
 
   return (
     <>

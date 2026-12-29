@@ -10,7 +10,7 @@ import {
   Trophy,
   Sparkles,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 function TrendingUpIcon(props) {
   return (
@@ -64,7 +64,11 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function StatsSection() {
+export default function StatsSection({ stats: initialStats }) {
+  const { collegeData } = useSiteData();
+  const stats = Array.isArray(initialStats)
+    ? initialStats
+    : collegeData?.stats || [];
   const iconMap = [
     Trophy,
     TrendingUpIcon,
@@ -169,7 +173,7 @@ export default function StatsSection() {
         {/* STATISTICS GRID */}
         <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4 lg:gap-7">
 
-          {collegeData.stats.map((stat, idx) => {
+          {stats.map((stat, idx) => {
 
             const Icon = iconMap[idx % iconMap.length];
 

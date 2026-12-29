@@ -4,7 +4,7 @@ import {
   Home, Sparkles, MessageCircleQuestion, ShieldCheck, 
   GraduationCap, Award, CheckCircle2, Compass 
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { getCollegeData } from "@/services/contentService";
 import JsonLd from "@/components/seo/JsonLd";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
@@ -35,7 +35,8 @@ const outlineText = {
   color: "transparent"
 };
 
-export default function AdmissionFaqsPage() {
+export default async function AdmissionFaqsPage() {
+  const collegeData = await getCollegeData();
   const faqs = [
     {
       q: "What is the official college counseling code for DTE MP Online Counseling?",

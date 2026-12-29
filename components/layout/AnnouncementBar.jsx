@@ -10,7 +10,7 @@ import {
   ArrowRight,
   GraduationCap,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 const announcements = [
   {
@@ -34,6 +34,8 @@ const announcements = [
 ];
 
 export default function AnnouncementBar() {
+  const { collegeData } = useSiteData();
+  const primaryPhone = collegeData?.contact?.phones?.[0] || "";
   return (
     <div className="announcement-bar relative z-50 overflow-hidden text-white">
       {/* Decorative background */}
@@ -103,11 +105,11 @@ export default function AnnouncementBar() {
           <span className="text-white/25">|</span>
 
           <a
-            href={`tel:${collegeData.contact.phones[0]}`}
+            href={primaryPhone ? `tel:${primaryPhone}` : "#"}
             className="flex items-center gap-1.5 text-white/85 hover:text-[#E8C77D] transition-colors"
           >
             <Phone className="w-3.5 h-3.5 text-[#E8C77D] animate-bounce" />
-            {collegeData.contact.phones[0]}
+            {primaryPhone}
           </a>
 
           <span className="text-white/25">|</span>

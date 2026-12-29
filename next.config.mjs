@@ -9,7 +9,7 @@ const nextConfig = {
     qualities: [75, 95],
   },
 
-  allowedDevOrigins: ["192.168.2.19"],
+  allowedDevOrigins: ["192.168.2.16"],
 
   experimental: {
     cpus: 1,

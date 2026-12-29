@@ -10,7 +10,7 @@ import {
   Home,
   ChevronRight,
 } from "lucide-react";
-import { placementsData } from "@/lib/data/placementsData";
+import { getPlacementsData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/placements/statistics");
@@ -60,7 +60,8 @@ function MarqueeRow({ items, reverse = false, duration = 40 }) {
   );
 }
 
-export default function PlacementStatisticsPage() {
+export default async function PlacementStatisticsPage() {
+  const placementsData = await getPlacementsData();
   const branchStats = [
     { branch: "Computer Science & Engineering", eligible: "160+", placed: "96%", highest: "₹46.71 LPA", avg: "₹5.2 LPA" },
     { branch: "CSE (AI & Machine Learning)", eligible: "55+", placed: "94%", highest: "₹24.0 LPA", avg: "₹5.4 LPA" },

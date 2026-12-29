@@ -17,7 +17,6 @@ import {
   ChevronRight,
   ArrowRight,
 } from "lucide-react";
-import { mandatoryData } from "@/lib/data/mandatoryData";
 
 export default function GrievancePage() {
   const [formData, setFormData] = useState({

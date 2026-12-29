@@ -13,7 +13,8 @@ import {
   Filter,
   Camera,
 } from "lucide-react";
-import { galleryData, galleryCategories } from "@/lib/data/galleryData";
+import { EMPTY_GALLERY_RESULT, getGallery } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
 function Eyebrow({ children, icon: Icon }) {
   return (
@@ -29,6 +30,9 @@ function Eyebrow({ children, icon: Icon }) {
 }
 
 export default function GalleryPage() {
+  const { data: galleryResult } = useApiData(getGallery, EMPTY_GALLERY_RESULT);
+  const galleryData = galleryResult?.galleryData || [];
+  const galleryCategories = galleryResult?.galleryCategories || ["All"];
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedImage, setSelectedImage] = useState(null);
 

@@ -12,12 +12,13 @@ import {
   KeyRound,
   Utensils,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { getCollegeData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/campus/hostel");
 
-export default function HostelPage() {
+export default async function HostelPage() {
+  const collegeData = await getCollegeData();
   const highlights = [
     {
       title: "Separate Boys & Girls Accommodation",

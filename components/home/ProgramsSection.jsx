@@ -6,7 +6,8 @@ import {
   GraduationCap, Clock, Users, ArrowRight, 
   Sparkles, CheckCircle2, ChevronRight, BookOpen 
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -42,13 +43,20 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function ProgramsSection() {
+const EMPTY_PROGRAMS = [];
+
+export default function ProgramsSection({ programsData: initialProgramsData }) {
+  const { data: programsData } = useApiData(
+    getPrograms,
+    EMPTY_PROGRAMS,
+    initialProgramsData
+  );
   const [activeTab, setActiveTab] = useState("all");
 
   const filteredPrograms = programsData.filter((prog) => {
     if (activeTab === "all") return true;
-    if (activeTab === "btech") return prog.level.includes("B.Tech");
-    if (activeTab === "pg") return prog.category === "Management" || prog.level.includes("M.Tech");
+    if (activeTab === "btech") return (prog.level || "").includes("B.Tech");
+    if (activeTab === "pg") return prog.category === "Management" || (prog.level || "").includes("M.Tech");
     if (activeTab === "diploma") return prog.category === "Diploma";
     return true;
   });

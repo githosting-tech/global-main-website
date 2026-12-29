@@ -14,7 +14,7 @@ import {
   GraduationCap,
   Home,
 } from "lucide-react";
-import { placementsData } from "@/lib/data/placementsData";
+import { getPlacementsData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 import Image from "next/image";
 
@@ -82,7 +82,8 @@ function MarqueeRow({ items, reverse = false, duration = 45 }) {
   );
 }
 
-export default function PlacementsPage() {
+export default async function PlacementsPage() {
+  const placementsData = await getPlacementsData();
   const recruiters = placementsData.topRecruiters.slice(0, 15);
   const half = Math.ceil(recruiters.length / 2);
   const rowA = recruiters.slice(0, half);

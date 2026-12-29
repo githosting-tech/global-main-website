@@ -16,7 +16,7 @@ import {
   Flame,
   ShieldCheck,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { getCollegeData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/about/leadership");
@@ -199,7 +199,8 @@ function LeadershipConstellation({ leaders }) {
 
 /* ───────── Page ───────── */
 
-export default function LeadershipPage() {
+export default async function LeadershipPage() {
+  const collegeData = await getCollegeData();
   const { chairman, director, founderDirector } = collegeData.leadership;
   const leaders = [chairman, director, founderDirector];
 

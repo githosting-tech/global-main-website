@@ -19,7 +19,6 @@ import {
   CalendarCheck,
 } from "lucide-react";
 import Image from "next/image";
-import { collegeData } from "@/lib/data/collegeData";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/about/governing-body");

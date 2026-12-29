@@ -19,7 +19,7 @@ import {
   KeyRound,
   Network,
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/cyber-security");
@@ -43,8 +43,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function CyberSecurityDeptPage() {
-  const prog = programsData.find((p) => p.id === "iot-cyber");
+export default async function CyberSecurityDeptPage() {
+  const programsData = await getPrograms();
+  const prog = programsData.find((p) => p.id === "iot-cyber") || { highlights: [], careers: [] };
 
   return (
     <>

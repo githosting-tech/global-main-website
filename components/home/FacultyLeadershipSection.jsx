@@ -12,8 +12,9 @@ import {
   BookOpen,
   Quote,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
+import { getDepartments } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 import Image from "next/image";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
@@ -50,7 +51,19 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function FacultyLeadershipSection() {
+const EMPTY_DEPARTMENTS = [];
+
+export default function FacultyLeadershipSection({
+  collegeData: propCollegeData,
+  departmentsData: initialDepartmentsData,
+}) {
+  const { collegeData: ctxCollegeData } = useSiteData();
+  const collegeData = propCollegeData || ctxCollegeData;
+  const { data: departmentsData } = useApiData(
+    getDepartments,
+    EMPTY_DEPARTMENTS,
+    initialDepartmentsData
+  );
   return (
     <section className="relative py-20 lg:py-28 bg-gradient-to-br from-[#FFFFFF] via-[#FCF8F3] to-[#F8ECEE] border-b border-gray-200 overflow-hidden">
       {/* Custom animations */}

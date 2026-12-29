@@ -14,7 +14,7 @@ import {
   Gem,
   Award,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { getCollegeData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/about/vision-mission");
@@ -159,7 +159,8 @@ const hexClip = "polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)";
 
 /* ───────── Page ───────── */
 
-export default function VisionMissionPage() {
+export default async function VisionMissionPage() {
+  const collegeData = await getCollegeData();
   const stats = [
     { value: `${collegeData.mission.length}`, label: "Mission Pillars", Icon: Target },
     { value: `${collegeData.coreValues.length}`, label: "Core Values", Icon: Gem },

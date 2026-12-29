@@ -20,7 +20,7 @@ import {
   Presentation,
   Globe,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/mba");
@@ -46,8 +46,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function MbaDeptPage() {
-  const dept = departmentsData.find((d) => d.id === "mba");
+export default async function MbaDeptPage() {
+  const departmentsData = await getDepartments();
+  const dept = departmentsData.find((d) => d.id === "mba") || { hod: {}, mission: [], faculty: [], laboratories: [], programsOffered: [], keyStats: [] };
 
   return (
     <>

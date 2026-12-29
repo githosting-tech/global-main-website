@@ -21,7 +21,7 @@ import {
   Microchip,
   Antenna,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/electronics-communication");
@@ -47,8 +47,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function EceDeptPage() {
-  const dept = departmentsData.find((d) => d.id === "electronics-communication");
+export default async function EceDeptPage() {
+  const departmentsData = await getDepartments();
+  const dept = departmentsData.find((d) => d.id === "electronics-communication") || { hod: {}, mission: [], faculty: [], laboratories: [], programsOffered: [], keyStats: [] };
 
   return (
     <>

@@ -6,7 +6,8 @@ import {
   Laptop, Building2, Cog, Radio, Briefcase, 
   Atom, ArrowRight, Sparkles, CheckCircle2, ChevronRight, UserCheck 
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -42,7 +43,16 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function DepartmentsShowcase() {
+const EMPTY_DEPARTMENTS = [];
+
+export default function DepartmentsShowcase({
+  departmentsData: initialDepartmentsData,
+}) {
+  const { data: departmentsData } = useApiData(
+    getDepartments,
+    EMPTY_DEPARTMENTS,
+    initialDepartmentsData
+  );
   const iconMap = {
     Laptop: <Laptop className="w-6 h-6 text-[#A30D2D]" />,
     Building2: <Building2 className="w-6 h-6 text-[#A30D2D]" />,

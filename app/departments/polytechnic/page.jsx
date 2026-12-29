@@ -20,7 +20,7 @@ import {
   Hammer,
   TrendingUp,
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/polytechnic");
@@ -46,7 +46,8 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function PolytechnicDeptPage() {
+export default async function PolytechnicDeptPage() {
+  const programsData = await getPrograms();
   const polytechnicPrograms = programsData.filter(
   (p) => p.category === "Diploma" && p.level === "Diploma (Polytechnic)"
 );

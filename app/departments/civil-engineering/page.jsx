@@ -20,7 +20,7 @@ import {
   Ruler,
   Layers,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/civil-engineering");
@@ -46,8 +46,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function CivilEngineeringDeptPage() {
-  const dept = departmentsData.find((d) => d.id === "civil-engineering");
+export default async function CivilEngineeringDeptPage() {
+  const departmentsData = await getDepartments();
+  const dept = departmentsData.find((d) => d.id === "civil-engineering") || { hod: {}, mission: [], faculty: [], laboratories: [], programsOffered: [], keyStats: [] };
 
   return (
     <>

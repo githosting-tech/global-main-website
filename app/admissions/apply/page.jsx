@@ -7,7 +7,7 @@ import {
   MapPin, Sparkles, ShieldCheck, Home, 
   ChevronRight, GraduationCap, FileCheck2, Clock, Award
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 /* Decorative patterns (pure CSS matching your design system) */
 const gridPattern = {
@@ -35,6 +35,7 @@ const outlineText = {
 };
 
 export default function ApplyPage() {
+  const { collegeData } = useSiteData();
   const [formData, setFormData] = useState({
     fullName: "",
     fatherName: "",
@@ -607,7 +608,7 @@ const handleSubmit = async (e) => {
                 <span>Call Desk</span>
               </a>
               <a
-                href={`mailto:${collegeData?.contact?.email || "admissions@globalengineeringcollege.com"}`}
+                href={`mailto:${collegeData?.contact?.emails?.admissions || collegeData?.contact?.email || "admissions@globalengineeringcollege.com"}`}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 hover:border-[#A30D2D]/40 text-[#242126] hover:text-[#A30D2D] font-bold transition-colors"
               >
                 <Mail className="w-3.5 h-3.5" />

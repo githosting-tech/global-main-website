@@ -17,7 +17,6 @@ import {
   ScanLine,
   Scale,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/about/affiliations");

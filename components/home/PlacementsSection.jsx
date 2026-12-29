@@ -7,7 +7,11 @@ import {
   ArrowRight, Sparkles, CheckCircle2, ChevronRight, Award,
   GraduationCap, Target, Code, Briefcase
 } from "lucide-react";
-import { placementsData } from "@/lib/data/placementsData";
+import {
+  EMPTY_PLACEMENTS_DATA,
+  getPlacementsData,
+} from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -43,11 +47,18 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function PlacementsSection() {
+export default function PlacementsSection({
+  placementsData: initialPlacementsData,
+}) {
+  const { data: placementsData } = useApiData(
+    getPlacementsData,
+    EMPTY_PLACEMENTS_DATA,
+    initialPlacementsData
+  );
   const statIcons = [Trophy, TrendingUp, Users, Building2];
   const crtIcons = [Target, Code, Users, Briefcase];
-  const recruiters = placementsData.topRecruiters.slice(0, 10);
-  const topHighlight = placementsData.highlights[0];
+  const recruiters = (placementsData?.topRecruiters || []).slice(0, 10);
+  const topHighlight = placementsData?.highlights?.[0] || { value: "", label: "" };
 
   return (
     <section className="relative py-20 lg:py-28 bg-gradient-to-br from-[#FFFFFF] via-[#FCF8F3] to-[#F8ECEE] border-b border-gray-200 overflow-hidden">

@@ -15,50 +15,17 @@ import ContactMapSection from "@/components/home/ContactMapSection";
 import JsonLd from "@/components/seo/JsonLd";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 import { INSTITUTION_NAME, SITE_NAME, SITE_URL } from "@/lib/seo/siteConfig";
-import { collegeData } from "@/lib/data/collegeData";
+import {
+  getCollegeData,
+  getDepartments,
+  getPrograms,
+  getPlacementsData,
+  getEvents,
+} from "@/services/contentService";
 
 import AlumniPopup from "@/components/home/AlumniPopup";
 
 export const metadata = getPageSeo("/");
-
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": ["CollegeOrUniversity", "EducationalOrganization"],
-  name: INSTITUTION_NAME,
-  alternateName: ["Global Engineering College", "BGIEM", "GEC Jabalpur"],
-  url: SITE_URL,
-  logo: `${SITE_URL}/images/logo1.png`,
-  image: `${SITE_URL}/images/about/building(1).webp`,
-  description:
-    "AICTE-approved and RGPV/RDVV-affiliated Engineering & Management institute in Jabalpur offering B.Tech, M.Tech, MBA, and Polytechnic Diploma programs.",
-  foundingDate: String(collegeData.established),
-  telephone: collegeData.contact.phones[0],
-  email: collegeData.contact.emails.admissions,
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-      ],
-      opens: "09:00",
-      closes: "17:00",
-    },
-  ],
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: collegeData.contact.address.campus,
-    addressLocality: collegeData.contact.address.city,
-    addressRegion: collegeData.contact.address.state,
-    postalCode: collegeData.contact.address.pincode,
-    addressCountry: "IN",
-  },
-  sameAs: Object.values(collegeData.contact.socialLinks),
-};
 
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -69,7 +36,60 @@ const websiteSchema = {
   inLanguage: "en-IN",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [
+    collegeData,
+    departmentsData,
+    programsData,
+    placementsData,
+    eventsData,
+  ] = await Promise.all([
+    getCollegeData(),
+    getDepartments(),
+    getPrograms(),
+    getPlacementsData(),
+    getEvents(),
+  ]);
+
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": ["CollegeOrUniversity", "EducationalOrganization"],
+    name: INSTITUTION_NAME,
+    alternateName: ["Global Engineering College", "BGIEM", "GEC Jabalpur"],
+    url: SITE_URL,
+    logo: `${SITE_URL}/images/logo1.png`,
+    image: `${SITE_URL}/images/about/building(1).webp`,
+    description:
+      "AICTE-approved and RGPV/RDVV-affiliated Engineering & Management institute in Jabalpur offering B.Tech, M.Tech, MBA, and Polytechnic Diploma programs.",
+    foundingDate: String(collegeData?.established || 2009),
+    telephone: collegeData?.contact?.phones?.[0] || "",
+    email: collegeData?.contact?.emails?.admissions || "",
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "09:00",
+        closes: "17:00",
+      },
+    ],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: collegeData?.contact?.address?.campus || "",
+      addressLocality: collegeData?.contact?.address?.city || "",
+      addressRegion: collegeData?.contact?.address?.state || "",
+      postalCode: collegeData?.contact?.address?.pincode || "",
+      addressCountry: "IN",
+    },
+    sameAs: Object.values(collegeData?.contact?.socialLinks || {}),
+  };
+
   return (
     <>
 
@@ -81,31 +101,34 @@ export default function HomePage() {
       <HeroSection />
 
       {/* Section 4: Institutional achievements */}
-      <StatsSection />
+      <StatsSection stats={collegeData?.stats || []} />
 
       {/* Section 5: About the institution */}
-      <AboutSection />
+      <AboutSection collegeData={collegeData} />
 
       {/* Section 6: Academic programmes */}
-      <ProgramsSection />
+      <ProgramsSection programsData={programsData} />
 
       {/* Section 7: Why choose this institution? */}
       <WhyChooseSection />
 
       {/* Section 8: Departments */}
-      <DepartmentsShowcase />
+      <DepartmentsShowcase departmentsData={departmentsData} />
 
       {/* Section 9: Campus and infrastructure */}
       {/* <CampusInfrastructureSection /> */}
 
       {/* Section 10: Placements and career opportunities */}
-      <PlacementsSection />
+      <PlacementsSection placementsData={placementsData} />
 
       {/* Section 11: Faculty and academic leadership */}
-      <FacultyLeadershipSection />
+      <FacultyLeadershipSection
+        collegeData={collegeData}
+        departmentsData={departmentsData}
+      />
 
       {/* Section 12: Events and campus life */}
-      <EventsShowcaseSection />
+      <EventsShowcaseSection eventsData={eventsData} />
 
       {/* Section 13: Student achievements */}
       {/* <StudentAchievementsSection /> */}
@@ -114,10 +137,10 @@ export default function HomePage() {
       {/* <NewsNoticesSection /> */}
 
       {/* Section 15: Admission CTA */}
-      <AdmissionCtaSection />
+      <AdmissionCtaSection collegeData={collegeData} />
 
       {/* Section 16: Contact section with Google Maps & Enquiry Form */}
-      <ContactMapSection />
+      <ContactMapSection collegeData={collegeData} />
     </>
   );
 }

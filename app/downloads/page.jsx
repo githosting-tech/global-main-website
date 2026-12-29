@@ -14,7 +14,7 @@ import {
   ScrollText,
   Landmark,
 } from "lucide-react";
-import { mandatoryData } from "@/lib/data/mandatoryData";
+import { getMandatoryData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/downloads");
@@ -34,7 +34,8 @@ const dotPattern = {
   backgroundSize: "22px 22px",
 };
 
-export default function DownloadsPage() {
+export default async function DownloadsPage() {
+  const mandatoryData = await getMandatoryData();
   return (
     <>
       {/* Custom Royal Repository & Document Vault Kinetic Animations */}

@@ -7,7 +7,7 @@ import {
   CheckCircle2, ArrowRight, ShieldCheck, Target, 
   Eye, Heart, Award, Sparkles, Quote 
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -43,7 +43,9 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function AboutSection() {
+export default function AboutSection({ collegeData: propCollegeData }) {
+  const { collegeData: ctxCollegeData } = useSiteData();
+  const collegeData = propCollegeData || ctxCollegeData;
   return (
     <section className="relative py-20 lg:py-28 bg-gradient-to-b from-[#FFFFFF] via-[#FAF8F8] to-[#F6EFF0] border-b border-gray-200 overflow-hidden">
       {/* Custom animations */}
@@ -142,7 +144,7 @@ export default function AboutSection() {
                     <span className="tracking-wide">Our Vision</span>
                   </div>
                   <p className="relative text-xs text-[#77727A] leading-relaxed line-clamp-3">
-                    {collegeData.vision}
+                    {collegeData?.vision || ""}
                   </p>
                   <Link 
                     href="/about/vision-mission" 
@@ -167,7 +169,7 @@ export default function AboutSection() {
                     <span className="tracking-wide">Our Mission</span>
                   </div>
                   <p className="relative text-xs text-[#77727A] leading-relaxed line-clamp-3">
-                    {collegeData.mission[0]}
+                    {collegeData?.mission?.[0] || ""}
                   </p>
                   <Link 
                     href="/about/vision-mission" 
@@ -233,16 +235,16 @@ export default function AboutSection() {
                     </div>
 
                     <p className="text-sm sm:text-[15px] italic text-white/95 leading-relaxed font-serif first-letter:text-4xl first-letter:font-bold first-letter:text-[#E6C984] first-letter:mr-1 first-letter:float-left first-letter:leading-none">
-                      &ldquo;{collegeData.leadership.chairman.message}&rdquo;
+                      &ldquo;{collegeData?.leadership?.chairman?.message || ""}&rdquo;
                     </p>
 
                     <div className="pt-4 border-t border-white/20 flex items-center justify-between">
                       <div>
                         <h3 className="font-extrabold text-base text-white tracking-wide">
-                          {collegeData.leadership.chairman.name}
+                          {collegeData?.leadership?.chairman?.name || ""}
                         </h3>
                         <span className="text-xs text-[#DFC285] block">
-                          {collegeData.leadership.chairman.title}
+                          {collegeData?.leadership?.chairman?.title || ""}
                         </span>
                       </div>
                       <div className="animate-pulse-ring w-12 h-12 rounded-full bg-gradient-to-br from-white/20 to-white/5 border border-[#C5A15B]/60 backdrop-blur flex items-center justify-center text-[#E6C984] font-bold font-serif text-lg">
@@ -263,10 +265,10 @@ export default function AboutSection() {
                 <div className="relative flex items-center justify-between gap-3">
                   <div>
                     <h3 className="font-extrabold text-sm text-[#242126]">
-                      {collegeData.leadership.director.name}
+                      {collegeData?.leadership?.director?.name || ""}
                     </h3>
                     <span className="text-xs text-[#A30D2D] font-semibold">
-                      {collegeData.leadership.director.title}
+                      {collegeData?.leadership?.director?.title || ""}
                     </span>
                   </div>
                   <span className="text-[10px] font-bold text-[#8a6a2a] uppercase tracking-wider bg-gradient-to-r from-[#FBF3E3] to-[#F4E4BD] border border-[#C5A15B]/40 px-2.5 py-1 rounded-md whitespace-nowrap">
@@ -274,7 +276,7 @@ export default function AboutSection() {
                   </span>
                 </div>
                 <p className="relative text-xs text-[#77727A] italic leading-relaxed">
-                  &ldquo;{collegeData.leadership.director.message}&rdquo;
+                  &ldquo;{collegeData?.leadership?.director?.message || ""}&rdquo;
                 </p>
                 <Link
                   href="/about/leadership"

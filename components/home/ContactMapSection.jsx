@@ -6,7 +6,7 @@ import {
   MapPin, Phone, Mail, Clock, Send, 
   CheckCircle2, Sparkles, AlertCircle, Building 
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -42,7 +42,11 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function ContactMapSection() {
+export default function ContactMapSection({ collegeData: propCollegeData }) {
+  const { collegeData: ctxCollegeData } = useSiteData();
+  const collegeData = propCollegeData || ctxCollegeData;
+  const phones = collegeData?.contact?.phones || [];
+  const emails = collegeData?.contact?.emails || {};
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -359,11 +363,11 @@ export default function ContactMapSection() {
                     </h4>
                     <div className="relative h-[3px] w-8 rounded-full bg-gradient-to-r from-[#A30D2D] to-[#C5A15B] transition-all duration-500 group-hover:w-16" />
                     <div className="relative text-xs text-gray-700 space-y-0.5">
-                      <a href={`tel:${collegeData.contact.phones[0]}`} className="block font-bold text-[#A30D2D] hover:underline">
-                        {collegeData.contact.phones[0]}
+                      <a href={phones[0] ? `tel:${phones[0]}` : "#"} className="block font-bold text-[#A30D2D] hover:underline">
+                        {phones[0] || ""}
                       </a>
-                      <a href={`tel:${collegeData.contact.phones[1]}`} className="block hover:underline">
-                        {collegeData.contact.phones[1]}
+                      <a href={phones[1] ? `tel:${phones[1]}` : "#"} className="block hover:underline">
+                        {phones[1] || ""}
                       </a>
                       <span className="text-[11px] text-gray-500 block">Landline: 0761-4062300</span>
                     </div>
@@ -386,13 +390,13 @@ export default function ContactMapSection() {
                     </h4>
                     <div className="relative h-[3px] w-8 rounded-full bg-gradient-to-r from-[#A30D2D] to-[#C5A15B] transition-all duration-500 group-hover:w-16" />
                     <div className="relative text-xs text-gray-700 space-y-0.5">
-                      <a href={`mailto:${collegeData.contact.emails.admissions}`} className="block font-bold text-[#A30D2D] hover:underline break-all">
-                        {collegeData.contact.emails.admissions}
+                      <a href={emails.admissions ? `mailto:${emails.admissions}` : "#"} className="block font-bold text-[#A30D2D] hover:underline break-all">
+                        {emails.admissions || ""}
                       </a>
-                      <a href={`mailto:${collegeData.contact.emails.general}`} className="block text-gray-600 hover:underline break-all">
-                        {collegeData.contact.emails.general}
+                      <a href={emails.general ? `mailto:${emails.general}` : "#"} className="block text-gray-600 hover:underline break-all">
+                        {emails.general || ""}
                       </a>
-                      <span className="text-[11px] text-gray-500 block break-all">Placements: {collegeData.contact.emails.placements}</span>
+                      <span className="text-[11px] text-gray-500 block break-all">Placements: {emails.placements || ""}</span>
                     </div>
                   </div>
                 </div>
@@ -425,7 +429,7 @@ export default function ContactMapSection() {
                     </p>
                     <div className="inline-flex items-center gap-1.5 text-[11px] text-[#8A672E] font-bold bg-gradient-to-r from-[#FBF3E3] to-[#F4E4BD] border border-[#C5A15B]/40 px-3 py-1.5 rounded-full shadow-sm mt-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#C5A15B]" />
-                      <span>{collegeData.contact.workingHours}</span>
+                      <span>{collegeData?.contact?.workingHours || ""}</span>
                     </div>
                   </div>
                 </div>

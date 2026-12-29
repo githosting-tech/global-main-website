@@ -12,7 +12,7 @@ import {
   Music,
   Star,
 } from "lucide-react";
-import { eventsData } from "@/lib/data/eventsData";
+import { getEvents } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/events");
@@ -140,7 +140,8 @@ function FestivalStagePass({ featuredEvent, festivalStats }) {
   );
 }
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const eventsData = await getEvents();
   const featuredEvent = eventsData.find((e) => e.featured) || eventsData[0];
 
   const festivalStats = [

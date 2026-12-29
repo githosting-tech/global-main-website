@@ -19,7 +19,7 @@ import {
   Layers,
   Server,
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/data-science");
@@ -45,8 +45,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function DataScienceDeptPage() {
-  const prog = programsData.find((p) => p.id === "data-science");
+export default async function DataScienceDeptPage() {
+  const programsData = await getPrograms();
+  const prog = programsData.find((p) => p.id === "data-science") || { highlights: [], careers: [] };
 
   return (
     <>

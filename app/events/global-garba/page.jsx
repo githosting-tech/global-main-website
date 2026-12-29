@@ -15,7 +15,7 @@ import {
   Ticket,
   Star,
 } from "lucide-react";
-import { eventsData } from "@/lib/data/eventsData";
+import { getEvents } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/events/global-garba");
@@ -273,8 +273,9 @@ function GarbaStagePass({ garba }) {
   );
 }
 
-export default function GlobalGarbaPage() {
-  const garba = eventsData.find((e) => e.id === "global-garba");
+export default async function GlobalGarbaPage() {
+  const eventsData = await getEvents();
+  const garba = eventsData.find((e) => e.id === "global-garba") || { highlights: [] };
 
   const contests = [
     {

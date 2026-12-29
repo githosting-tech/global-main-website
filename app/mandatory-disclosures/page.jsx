@@ -12,12 +12,13 @@ import {
   ArrowRight,
   Award,
 } from "lucide-react";
-import { mandatoryData } from "@/lib/data/mandatoryData";
+import { getMandatoryData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/mandatory-disclosures");
 
-export default function MandatoryDisclosuresPage() {
+export default async function MandatoryDisclosuresPage() {
+  const mandatoryData = await getMandatoryData();
   const details = mandatoryData.institutionDetails;
   const committees = mandatoryData.committees;
   const downloads = mandatoryData.downloadsList.slice(0, 6);

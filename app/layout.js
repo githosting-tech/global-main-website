@@ -1,5 +1,6 @@
 import "./globals.css";
 import PublicShell from "@/components/admin/PublicShell";
+import { getInitialSiteData } from "@/services/contentService";
 import {
   DEFAULT_OG_IMAGE,
   INSTITUTION_NAME,
@@ -7,6 +8,8 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo/siteConfig";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -70,11 +73,25 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const {
+    collegeData: initialCollegeData,
+    collegeIsLive,
+    navigation: initialNavigation,
+    navigationIsLive,
+  } = await getInitialSiteData();
+
   return (
     <html lang="en" className="scroll-smooth">
       <body className="min-h-screen flex flex-col bg-[#FAF8F8] text-[#242126] antialiased">
-        <PublicShell>{children}</PublicShell>
+        <PublicShell
+          initialCollegeData={initialCollegeData}
+          initialNavigation={initialNavigation}
+          collegeIsLive={collegeIsLive}
+          navigationIsLive={navigationIsLive}
+        >
+          {children}
+        </PublicShell>
       </body>
     </html>
   );

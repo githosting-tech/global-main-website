@@ -7,7 +7,8 @@ import {
   Flame, Sparkles, Calendar, Users, 
   ArrowRight, Award, Trophy, ChevronRight 
 } from "lucide-react";
-import { eventsData } from "@/lib/data/eventsData";
+import { getEvents } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
 /* Scroll-reveal wrapper (fade + slide up when entering viewport) */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -43,7 +44,14 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-export default function EventsShowcaseSection() {
+const EMPTY_EVENTS = [];
+
+export default function EventsShowcaseSection({ eventsData: initialEventsData }) {
+  const { data: eventsData } = useApiData(
+    getEvents,
+    EMPTY_EVENTS,
+    initialEventsData
+  );
   const globalGarba = eventsData.find((e) => e.id === "global-garba");
 
   return (

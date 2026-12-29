@@ -13,7 +13,7 @@ import {
   Ticket,
   Star,
 } from "lucide-react";
-import { eventsData } from "@/lib/data/eventsData";
+import { getEvents } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/events/umang-fest");
@@ -161,8 +161,9 @@ function UmangStagePass({ fest }) {
   );
 }
 
-export default function UmangFestPage() {
-  const fest = eventsData.find((e) => e.id === "umang-fest");
+export default async function UmangFestPage() {
+  const eventsData = await getEvents();
+  const fest = eventsData.find((e) => e.id === "umang-fest") || { highlights: [] };
 
   const eventsList = [
     {

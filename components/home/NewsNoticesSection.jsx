@@ -5,9 +5,27 @@ import {
   Bell, Calendar, ArrowRight, Sparkles, 
   FileText, ExternalLink, ChevronRight, Pin 
 } from "lucide-react";
-import { newsData, noticesData } from "@/lib/data/newsData";
+import { EMPTY_NEWS_RESULT, getNews } from "@/services/contentService";
+import { useApiData } from "@/services/useApiData";
 
-export default function NewsNoticesSection() {
+export default function NewsNoticesSection({
+  newsData: initialNewsData,
+  noticesData: initialNoticesData,
+}) {
+  const hasInitial =
+    initialNewsData !== undefined || initialNoticesData !== undefined;
+  const { data } = useApiData(
+    getNews,
+    EMPTY_NEWS_RESULT,
+    hasInitial
+      ? {
+          newsData: initialNewsData || [],
+          noticesData: initialNoticesData || [],
+        }
+      : undefined
+  );
+  const newsData = data?.newsData || [];
+  const noticesData = data?.noticesData || [];
   return (
     <section className="py-16 lg:py-20 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

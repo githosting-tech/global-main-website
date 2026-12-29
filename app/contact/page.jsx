@@ -16,9 +16,12 @@ import {
   ArrowRight,
   Bus,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 export default function ContactPage() {
+  const { collegeData } = useSiteData();
+  const phones = collegeData?.contact?.phones || [];
+  const emails = collegeData?.contact?.emails || {};
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -41,27 +44,27 @@ export default function ContactPage() {
   const contactDesks = [
     {
       title: "Admission & Counseling Desk",
-      phone: collegeData.contact.phones[0],
-      altPhone: collegeData.contact.phones[1],
-      email: collegeData.contact.emails.admissions,
+      phone: phones[0] || "",
+      altPhone: phones[1] || "",
+      email: emails.admissions || "",
       hours: "9:00 AM – 5:30 PM",
     },
     {
       title: "Director / Principal Office",
       phone: "0761-4062300",
-      email: collegeData.contact.emails.director,
+      email: emails.director || "",
       hours: "10:00 AM – 4:30 PM",
     },
     {
       title: "Training & Placement Cell",
       phone: "+91-9575300122",
-      email: collegeData.contact.emails.placements,
+      email: emails.placements || "",
       hours: "9:30 AM – 5:00 PM",
     },
     {
       title: "Registrar & Examination Office",
       phone: "0761-3077200",
-      email: collegeData.contact.emails.registrar,
+      email: emails.registrar || "",
       hours: "9:00 AM – 5:00 PM",
     },
   ];

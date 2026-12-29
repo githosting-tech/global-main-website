@@ -18,7 +18,7 @@ import {
   Briefcase,
   Terminal,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import Image from "next/image";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
@@ -45,8 +45,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function ComputerScienceDeptPage() {
-  const dept = departmentsData.find((d) => d.id === "computer-science");
+export default async function ComputerScienceDeptPage() {
+  const departmentsData = await getDepartments();
+  const dept = departmentsData.find((d) => d.id === "computer-science") || { hod: {}, mission: [], faculty: [], laboratories: [], programsOffered: [], keyStats: [] };
 
   return (
     <>

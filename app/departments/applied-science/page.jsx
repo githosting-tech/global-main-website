@@ -16,7 +16,7 @@ import {
   Volume2,
   Compass,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/departments/applied-science");
@@ -42,8 +42,9 @@ const smallGrid = {
   backgroundSize: "34px 34px",
 };
 
-export default function AppliedScienceDeptPage() {
-  const dept = departmentsData.find((d) => d.id === "applied-science");
+export default async function AppliedScienceDeptPage() {
+  const departmentsData = await getDepartments();
+  const dept = departmentsData.find((d) => d.id === "applied-science") || { hod: {}, mission: [], faculty: [], laboratories: [], programsOffered: [], keyStats: [] };
 
   return (
     <>

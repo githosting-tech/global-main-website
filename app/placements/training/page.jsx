@@ -10,12 +10,13 @@ import {
   Home,
   ChevronRight,
 } from "lucide-react";
-import { placementsData } from "@/lib/data/placementsData";
+import { getPlacementsData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/placements/training");
 
-export default function PlacementTrainingPage() {
+export default async function PlacementTrainingPage() {
+  const placementsData = await getPlacementsData();
   const modules = placementsData.crtModules;
   const spotlight = modules.slice(0, 3);
 

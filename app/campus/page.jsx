@@ -15,12 +15,13 @@ import {
   Compass,
   MapPin,
 } from "lucide-react";
-import { facilitiesData } from "@/lib/data/facilitiesData";
+import { getFacilities } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/campus");
 
-export default function CampusOverviewPage() {
+export default async function CampusOverviewPage() {
+  const facilitiesData = await getFacilities();
   const highlights = [
     { value: "45+ Acres", label: "Lush Green Estate", Icon: Compass },
     { value: "50,000+", label: "Library Books & E-Journals", Icon: BookOpen },

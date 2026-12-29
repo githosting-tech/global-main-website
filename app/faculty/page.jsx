@@ -12,7 +12,7 @@ import {
   Crown,
   Users,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
+import { getDepartments } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/faculty");
@@ -68,7 +68,8 @@ function Eyebrow({ children, icon: Icon }) {
   );
 }
 
-export default function FacultyPage() {
+export default async function FacultyPage() {
+  const departmentsData = await getDepartments();
   const totalFaculty = departmentsData.reduce((sum, d) => sum + (d.faculty?.length || 0), 0);
 
   return (

@@ -4,7 +4,7 @@ import {
   HelpCircle, Sparkles, ShieldCheck, Download, AlertCircle,
   Home, ChevronRight, Building2, GraduationCap, Users, BadgeCheck, Landmark
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { getCollegeData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/admissions");
@@ -34,7 +34,8 @@ const outlineText = {
   color: "transparent"
 };
 
-export default function AdmissionsPage() {
+export default async function AdmissionsPage() {
+  const collegeData = await getCollegeData();
   const steps = [
     {
       step: "01",

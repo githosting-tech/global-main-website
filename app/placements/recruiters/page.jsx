@@ -11,7 +11,7 @@ import {
   Handshake,
   TrendingUp,
 } from "lucide-react";
-import { placementsData } from "@/lib/data/placementsData";
+import { getPlacementsData } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/placements/recruiters");
@@ -61,7 +61,8 @@ function MarqueeRow({ items, reverse = false, duration = 40 }) {
   );
 }
 
-export default function RecruitersPage() {
+export default async function RecruitersPage() {
+  const placementsData = await getPlacementsData();
   const recruiters = placementsData.topRecruiters;
   const half = Math.ceil(recruiters.length / 2);
   const rowA = recruiters.slice(0, half);

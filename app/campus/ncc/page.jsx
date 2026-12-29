@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { nccData } from "@/lib/data/nccData.js";
+import { getNccData } from "@/services/contentService";
 import {
   ShieldCheck,
   Award,
@@ -20,7 +20,8 @@ import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/campus/ncc");
 
-export default function NccPage() {
+export default async function NccPage() {
+  const nccData = await getNccData();
   const heroPills = [
     {
       value: "1 MP",

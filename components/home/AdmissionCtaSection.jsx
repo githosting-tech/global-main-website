@@ -11,9 +11,12 @@ import {
   CheckCircle2,
   ShieldCheck,
 } from "lucide-react";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
-export default function AdmissionCtaSection() {
+export default function AdmissionCtaSection({ collegeData: propCollegeData }) {
+  const { collegeData: ctxCollegeData } = useSiteData();
+  const collegeData = propCollegeData || ctxCollegeData;
+  const primaryPhone = collegeData?.contact?.phones?.[0] || "";
   const benefits = [
     {
       title: "Zero Tuition Fee Burden",
@@ -145,7 +148,7 @@ export default function AdmissionCtaSection() {
 
               {/* Helpline */}
               <a
-                href={`tel:${collegeData.contact.phones[0]}`}
+                href={primaryPhone ? `tel:${primaryPhone}` : "#"}
                 className="mt-5 inline-flex items-center gap-3 rounded-lg border border-white/10 bg-black/10 px-3 py-2.5 transition-all duration-300 hover:border-[#E6C984]/40 hover:bg-black/20"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C5A15B]/15">
@@ -158,7 +161,7 @@ export default function AdmissionCtaSection() {
                   </span>
 
                   <span className="mt-0.5 block text-xs font-extrabold text-white">
-                    {collegeData.contact.phones[0]}
+                    {primaryPhone}
                   </span>
                 </span>
 

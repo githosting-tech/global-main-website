@@ -4,10 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { X, ChevronDown, ChevronRight, Phone, Mail, MapPin, Award, BookOpen, GraduationCap, ArrowRight } from "lucide-react";
-import { navigationData } from "@/lib/data/navigationData";
-import { collegeData } from "@/lib/data/collegeData";
+import { useSiteData } from "@/components/providers/SiteDataProvider";
 
 export default function MobileDrawer({ isOpen, onClose }) {
+  const { navigationData, collegeData } = useSiteData();
+  const primaryPhone = collegeData?.contact?.phones?.[0] || "";
+  const generalEmail = collegeData?.contact?.emails?.general || "";
   const [expandedSection, setExpandedSection] = useState(null);
 
   if (!isOpen) return null;
@@ -163,14 +165,14 @@ export default function MobileDrawer({ isOpen, onClose }) {
         <div className="p-4 bg-white border-t border-gray-200 text-xs text-gray-600 space-y-2">
           <div className="flex items-center gap-2 text-[#720D27] font-semibold">
             <Phone className="w-3.5 h-3.5 text-[#C5A15B]" />
-            <a href={`tel:${collegeData.contact.phones[0]}`}>
-              {collegeData.contact.phones[0]}
+            <a href={primaryPhone ? `tel:${primaryPhone}` : "#"}>
+              {primaryPhone}
             </a>
           </div>
           <div className="flex items-center gap-2">
             <Mail className="w-3.5 h-3.5 text-[#C5A15B]" />
-            <a href={`mailto:${collegeData.contact.emails.general}`} className="truncate">
-              {collegeData.contact.emails.general}
+            <a href={generalEmail ? `mailto:${generalEmail}` : "#"} className="truncate">
+              {generalEmail}
             </a>
           </div>
           <div className="flex items-start gap-2 pt-1 text-[11px] text-gray-500">

@@ -22,8 +22,7 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { departmentsData } from "@/lib/data/departmentsData";
-import { programsData } from "@/lib/data/programsData";
+import { getDepartments, getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/academics");
@@ -180,7 +179,11 @@ function LabGauge() {
 
 /* ───────── Page ───────── */
 
-export default function AcademicsPage() {
+export default async function AcademicsPage() {
+  const [departmentsData, programsData] = await Promise.all([
+    getDepartments(),
+    getPrograms(),
+  ]);
   const stats = [
     { value: `${departmentsData.length}`, label: "Core Departments", Icon: Building2 },
     { value: "50%+", label: "Practical Lab Immersion", Icon: FlaskConical },

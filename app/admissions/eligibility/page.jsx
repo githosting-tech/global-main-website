@@ -4,7 +4,7 @@ import {
   AlertCircle, Home, ChevronRight, Sparkles, Award, 
   BookOpen, Layers, BadgeCheck 
 } from "lucide-react";
-import { programsData } from "@/lib/data/programsData";
+import { getPrograms } from "@/services/contentService";
 import { getPageSeo } from "@/lib/seo/pageMetadata";
 
 export const metadata = getPageSeo("/admissions/eligibility");
@@ -34,7 +34,8 @@ const outlineText = {
   color: "transparent"
 };
 
-export default function EligibilityPage() {
+export default async function EligibilityPage() {
+  const programsData = await getPrograms();
   const heroStandards = [
     { icon: ShieldCheck, title: "AICTE & DTE MP", sub: "Approved Norms" },
     { icon: Award, title: "RGPV Affiliated", sub: "Official Curriculum" },
