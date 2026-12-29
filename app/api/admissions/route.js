@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
@@ -39,21 +38,29 @@ export async function POST(request) {
     ) {
       return NextResponse.json(
         { success: false, message: "Please fill all required fields." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return NextResponse.json(
         { success: false, message: "Invalid email address." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     connection = await pool.getConnection();
 
-    const applicationNo =
-      `BGIEM-2026-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    // Verify actual database connection
+    const [dbCheck] = await connection.execute(
+      "SELECT DATABASE() AS currentDatabase",
+    );
+
+    console.log("=================================");
+    console.log("ADMISSION DATABASE:", dbCheck[0].currentDatabase);
+    console.log("=================================");
+
+    const applicationNo = `BGIEM-2026-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
     await connection.execute(
       `INSERT INTO admissions (
@@ -85,7 +92,7 @@ export async function POST(request) {
         city.trim(),
         state?.trim() || "Madhya Pradesh",
         message?.trim() || null,
-      ]
+      ],
     );
 
     return NextResponse.json({
@@ -93,7 +100,6 @@ export async function POST(request) {
       message: "Application submitted successfully.",
       applicationNo,
     });
-
   } catch (error) {
     console.error("Admission API Error:", error);
 
@@ -102,9 +108,8 @@ export async function POST(request) {
         success: false,
         message: "Unable to submit application. Please try again.",
       },
-      { status: 500 }
+      { status: 500 },
     );
-
   } finally {
     if (connection) connection.release();
   }
