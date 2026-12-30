@@ -160,7 +160,7 @@ export default async function MbaDeptPage() {
               {/* Subtitle */}
               <p className="max-w-2xl text-sm sm:text-base leading-[1.8] text-white/85 pl-4 border-l-2 border-[#C5A15B]/80">
                 Cultivating visionary business leaders, financial strategists,
-                and marketing innovators affiliated to Rani Durgawati
+                and marketing innovators affiliated to Rani Durgavati
                 Vishwavidyalaya (RDVV).
               </p>
 
@@ -355,7 +355,7 @@ export default async function MbaDeptPage() {
                   2-year full-time Master of Business Administration (MBA)
                   program approved by AICTE and affiliated to{" "}
                   <strong className="text-[#242126]">
-                    Rani Durgawati Vishwavidyalaya (RDVV), Jabalpur
+                    Rani Durgavati Vishwavidyalaya (RDVV), Jabalpur
                   </strong>
                   . Offering dynamic Dual Specialization pathways across{" "}
                   <strong className="text-[#242126]">

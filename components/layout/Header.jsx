@@ -223,9 +223,9 @@ export default function Header() {
     return (
       <li
         key={`${item.title || item.href || "item"}-${index}`}
-        className={`bgi-nav-item shrink-0 whitespace-nowrap ${row === 2 ? "in-pill" : ""} ${
-          isOpen ? "z-30" : ""
-        }`}
+        className={`bgi-nav-item whitespace-nowrap ${row === 2 ? "in-pill" : ""} ${
+  isOpen ? "z-30" : ""
+}`}
         onMouseEnter={() => dropdown && openDropdown(item.title)}
       >
         {showSeparator && (
@@ -512,7 +512,7 @@ export default function Header() {
             >
               <ul
                 ref={pillListRef}
-                className="bgi-nav flex items-center flex-wrap justify-center gap-y-0.5"
+                className="bgi-nav flex items-center flex-nowrap justify-center gap-y-0.5 w-full"
               >
                 {secondItems.map((entry, position) =>
                   renderItem(entry, {

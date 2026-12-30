@@ -1136,3 +1136,45 @@
     filter: none;
   }
 }
+
+
+
+
+/* Navigation items shrink only when available space is insufficient */
+
+@media (min-width: 1024px) {
+  .bgi-pillbar {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .bgi-pillbar > ul {
+    display: flex;
+    flex-wrap: nowrap;
+    min-width: 0;
+    width: 100%;
+    gap: 0;
+  }
+
+  .bgi-pillbar .bgi-nav-item {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .bgi-pillbar .bgi-nav-link {
+    min-width: 0;
+    gap: 4px;
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: clamp(10px, 1vw, 14.5px);
+  }
+
+  .bgi-pillbar .bgi-nav-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bgi-pillbar .bgi-sep {
+    flex-shrink: 0;
+  }
+}

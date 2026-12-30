@@ -433,7 +433,7 @@ export default async function LeadershipPage() {
                     </p>
 
                     <p className="text-sm leading-relaxed text-[#6B665F] sm:text-[15px]">
-                      Affiliated with Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV) and Rani Durgawati Vishwavidyalaya (RDVV), our academic pedagogy blends foundational theoretical rigor with intense practical experimentation across our 40+ departmental laboratories. Beyond academic excellence, our 1 MP Armored Squadron NCC unit, active sports teams, and celebrated cultural traditions like Grand Global Garba ensure that student life is vibrant, disciplined, and truly holistic.
+                      Affiliated with Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV) and Rani Durgavati Vishwavidyalaya (RDVV), our academic pedagogy blends foundational theoretical rigor with intense practical experimentation across our 40+ departmental laboratories. Beyond academic excellence, our 1 MP Armored Squadron NCC unit, active sports teams, and celebrated cultural traditions like Grand Global Garba ensure that student life is vibrant, disciplined, and truly holistic.
                     </p>
 
                     <div className="inline-flex items-center gap-3 rounded-full border border-[#C5A15B]/40 bg-white py-1.5 pl-1.5 pr-5 text-xs text-gray-500 shadow-sm">

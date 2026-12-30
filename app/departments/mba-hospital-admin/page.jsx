@@ -325,7 +325,7 @@ export default async function MbaHospitalAdminPage() {
                   {prog.overview}
                 </p>
                 <p className="text-sm sm:text-[15px] text-[#77727A] leading-[1.9]">
-                  Affiliated to Rani Durgawati Vishwavidyalaya (RDVV) and
+                  Affiliated to Rani Durgavati Vishwavidyalaya (RDVV) and
                   approved by AICTE, this program prepares medical doctors
                   (MBBS, BDS, BAMS, BHMS), nursing professionals (B.Sc Nursing),
                   pharmacy graduates (B.Pharm), and life sciences degree holders

@@ -92,8 +92,8 @@ export default function StorySection() {
         <div className="lg:col-span-6">
           <Reveal>
             <h2 className="font-serif text-3xl font-extrabold leading-[1.15] text-[#14070B] sm:text-4xl xl:text-[2.6rem]">
-              Over two decades of transforming young minds in Central India
-            </h2>
+            Over {new Date().getFullYear() - 2009}+ years of transforming young minds in Central India
+          </h2>
             <div className="mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-[#A30D2D] to-[#C5A15B]" />
           </Reveal>
 

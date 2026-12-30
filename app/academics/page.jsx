@@ -214,7 +214,7 @@ export default async function AcademicsPage() {
       Icon: BadgeCheck,
       Tail: Award,
       title: "RGPV & RDVV University Degree",
-      text: "End-semester examinations and degree certifications are officially governed by Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV) and Rani Durgawati Vishwavidyalaya (RDVV).",
+      text: "End-semester examinations and degree certifications are officially governed by Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV) and Rani Durgavati Vishwavidyalaya (RDVV).",
     },
   ];
 
@@ -430,7 +430,7 @@ export default async function AcademicsPage() {
                 <Sparkles className="h-4 w-4 text-[#C5A15B]" />
               </div>
               <p className="text-sm leading-[1.9] text-[#6B665F] first-letter:float-left first-letter:mr-3 first-letter:font-serif first-letter:text-6xl first-letter:font-black first-letter:leading-[0.85] first-letter:text-[#A30D2D] sm:text-[15px]">
-                Academic life at Baderia Global is designed to cultivate independent analytical intellect and hands-on technological proficiency. Operating under the authoritative guidelines of <strong className="text-[#242126]">Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal</strong> for engineering and polytechnic disciplines, and <strong className="text-[#242126]">Rani Durgawati Vishwavidyalaya (RDVV), Jabalpur</strong> for business administration, our educational framework adheres to the highest national accreditation standards.
+                Academic life at Baderia Global is designed to cultivate independent analytical intellect and hands-on technological proficiency. Operating under the authoritative guidelines of <strong className="text-[#242126]">Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal</strong> for engineering and polytechnic disciplines, and <strong className="text-[#242126]">Rani Durgavati Vishwavidyalaya (RDVV), Jabalpur</strong> for business administration, our educational framework adheres to the highest national accreditation standards.
               </p>
               <div className="flex flex-col items-center gap-6 rounded-3xl border border-[#C5A15B]/40 bg-white/80 p-6 shadow-sm backdrop-blur sm:flex-row">
                 <LabGauge />

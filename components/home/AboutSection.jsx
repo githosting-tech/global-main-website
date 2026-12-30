@@ -103,9 +103,10 @@ export default function AboutSection({ collegeData: propCollegeData }) {
                   About Our Institution
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#242126] font-serif tracking-tight leading-[1.15]">
-                  Two Decades of{" "}
+                  {new Date().getFullYear() - 2009}+
+                  {" Years of "}
                   <span className="animate-gradient-text bg-gradient-to-r from-[#720D27] via-[#A30D2D] to-[#C5A15B] bg-clip-text text-transparent">
-                    Academic Distinction, Innovation &amp; Integrity
+                    Academic Excellence, Innovation & Integrity
                   </span>
                 </h2>
                 <div className="flex items-center gap-2 pt-1">

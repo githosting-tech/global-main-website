@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { useState, useRef, useEffect } from "react";
 import {
   ShieldCheck,
   Building2,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { studentVerificationData } from "@/lib/data/extraPagesData";
 import CompactPageHero from "@/components/common/CompactPageHero";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 /* ---------- Field wrapper (label + control) ---------- */
 function Field({ label, required, className = "", children }) {
@@ -109,54 +111,278 @@ export default function StudentVerificationClient() {
     studyMode: "",
     contactEmail: "",
     contactNumber: "",
-    degreeCertificate: "",
-    finalMarksheet: "",
+    degreeCertificate: null,
+    finalMarksheet: null,
     otherDocuments: [],
   });
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
+  const [submitting, setSubmitting] = useState(false);
+const [submissionResult, setSubmissionResult] = useState(null);
+const [captchaKey, setCaptchaKey] = useState(0);
 
-    const requiredChecks = [
-      [form.agencyName, "Company / Agency Name"],
-      [form.agencyContactNumber, "Agency Contact Number"],
-      [form.agencyEmail, "Agency Email ID"],
-      [form.officeAddress, "Office Address"],
-      [form.candidateName, "Candidate Name"],
-      [form.degreeType, "Degree / Diploma"],
-      [form.courseName, "Course Name"],
-      [form.studyTenure, "Tenure of Study"],
-      [form.passingYear, "Year of Passing"],
-      [form.enrollNo, "Reg / Roll / Seat / Enrollment No."],
-      [form.gradeObtained, "Class / Grade Obtained"],
-      [form.backlog, "Any Backlog?"],
-      [form.studyMode, "Study Mode"],
-      [form.contactEmail, "Candidate Contact Email"],
-      [form.contactNumber, "Candidate Contact Number"],
-      [form.degreeCertificate, "Degree Certificate Upload"],
-      [form.finalMarksheet, "Final Year Marksheet Upload"],
+const successSummaryRef = useRef(null);
+
+async function handleSubmit(e) {
+  e.preventDefault();
+  if (submitting) return;
+
+  setError("");
+
+  const requiredChecks = [
+    [form.agencyName, "Company / Agency Name"],
+    [form.agencyContactNumber, "Agency Contact Number"],
+    [form.agencyEmail, "Agency Email ID"],
+    [form.officeAddress, "Office Address"],
+    [form.candidateName, "Candidate Name"],
+    [form.degreeType, "Degree / Diploma"],
+    [form.courseName, "Course Name"],
+    [form.studyTenure, "Tenure of Study"],
+    [form.passingYear, "Year of Passing"],
+    [form.enrollNo, "Reg / Roll / Seat / Enrollment No."],
+    [form.gradeObtained, "Class / Grade Obtained"],
+    [form.backlog, "Any Backlog?"],
+    [form.studyMode, "Study Mode"],
+    [form.contactEmail, "Candidate Contact Email"],
+    [form.contactNumber, "Candidate Contact Number"],
+  ];
+
+  for (const [value, label] of requiredChecks) {
+    if (!String(value || "").trim()) {
+      setError(`Please complete required field: ${label}.`);
+      return;
+    }
+  }
+
+  if (!form.degreeCertificate) {
+    setError("Please upload Degree Certificate.");
+    return;
+  }
+
+  if (!form.finalMarksheet) {
+    setError("Please upload Final Year Marksheet.");
+    return;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (
+    !emailRegex.test(form.agencyEmail.trim()) ||
+    !emailRegex.test(form.contactEmail.trim())
+  ) {
+    setError("Please provide valid email addresses for both Agency and Contact Email.");
+    return;
+  }
+
+  if (!turnstileToken) {
+    setError("Please complete the security verification.");
+    return;
+  }
+
+  try {
+    setSubmitting(true);
+
+    const formData = new FormData();
+
+    // Text fields
+    const textFields = [
+      "agencyName",
+      "agencyContactNumber",
+      "agencyEmail",
+      "officeAddress",
+      "agencyOtherDetails",
+      "candidateName",
+      "degreeType",
+      "courseName",
+      "studyTenure",
+      "passingYear",
+      "enrollNo",
+      "gradeObtained",
+      "backlog",
+      "studyMode",
+      "contactEmail",
+      "contactNumber",
     ];
 
-    for (const [val, label] of requiredChecks) {
-      if (!String(val || "").trim()) {
-        setError(`Please complete required field: ${label}.`);
-        return;
-      }
+    textFields.forEach((field) => {
+      formData.append(field, form[field] || "");
+    });
+
+    // CAPTCHA token
+    formData.append("token", turnstileToken);
+
+    if (submissionResult?.recordId && submissionResult?.editToken) {
+      formData.append("recordId", String(submissionResult.recordId));
+      formData.append("editToken", submissionResult.editToken);
     }
 
-    if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.agencyEmail.trim()) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail.trim())
-    ) {
-      setError("Please provide valid email addresses for both Agency and Contact Email.");
+    // Required documents
+    formData.append("degreeCertificate", form.degreeCertificate);
+    formData.append("finalMarksheet", form.finalMarksheet);
+
+    // Optional documents
+    form.otherDocuments.forEach((file) => {
+      formData.append("otherDocuments", file);
+    });
+
+    // Submit everything to one backend API
+    const response = await fetch(
+      "/api/student-verification/submit",
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      setTurnstileToken("");
+      setCaptchaKey((prev) => prev + 1);
+
+      setError(
+        result.message ||
+        "Unable to submit verification request. Please try again."
+      );
+
       return;
     }
 
+    // Only show success after backend confirms submission
+    setSubmissionResult(result);
     setValidated(true);
+    setTurnstileToken("");
+
+  } catch (error) {
+    console.error("Student verification submission error:", error);
+
+    setTurnstileToken("");
+    setCaptchaKey((prev) => prev + 1);
+
+    setError("Unable to submit your request. Please try again.");
+
+  } finally {
+    setSubmitting(false);
   }
+}
+
+
+useEffect(() => {
+  if (validated && submissionResult) {
+    requestAnimationFrame(() => {
+      successSummaryRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
+}, [validated, submissionResult]);
+
+
+const handlePrint = () => {
+  const printContent = document.getElementById(
+    "verification-print-summary"
+  );
+
+  if (!printContent) return;
+
+  const printWindow = window.open(
+    "",
+    "_blank",
+    "width=900,height=700"
+  );
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to print the summary.");
+    return;
+  }
+
+  // Copy all existing stylesheet links
+  const stylesheets = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"]')
+  )
+    .map((link) => `<link rel="stylesheet" href="${link.href}">`)
+    .join("");
+
+  // Copy inline styles
+  const inlineStyles = Array.from(
+    document.querySelectorAll("style")
+  )
+    .map((style) => style.outerHTML)
+    .join("");
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Verification Request Summary</title>
+
+        ${stylesheets}
+        ${inlineStyles}
+
+        <style>
+          @page {
+            size: A4;
+            margin: 12mm;
+          }
+
+          html, body {
+            margin: 0;
+            padding: 0;
+            background: white;
+          }
+
+          body {
+            font-family: Arial, sans-serif;
+          }
+
+          #verification-print-summary {
+            width: 100%;
+            margin: 0;
+          }
+
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        </style>
+      </head>
+
+      <body>
+        ${printContent.outerHTML}
+      </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+
+  printWindow.onload = async () => {
+    await printWindow.document.fonts.ready;
+
+    const images = Array.from(
+      printWindow.document.images
+    );
+
+    await Promise.all(
+      images.map((img) => {
+        if (img.complete) return Promise.resolve();
+
+        return new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+      })
+    );
+
+    printWindow.focus();
+    printWindow.print();
+    printWindow.close();
+  };
+};
+
+
 
   const inputClass =
     "w-full rounded-2xl border-2 border-gray-200 bg-[#FAF8F8] px-4 py-3 text-xs outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#A30D2D] focus:bg-white focus:shadow-[0_0_0_4px_rgba(163,13,45,0.1)]";
@@ -164,9 +390,38 @@ export default function StudentVerificationClient() {
   const emailSubject = encodeURIComponent(
     `Academic Verification Request: ${form.candidateName} (${form.enrollNo})`
   );
-  const emailBody = encodeURIComponent(
-    `AGENCY DETAILS\nCompany/Agency: ${form.agencyName}\nPhone: ${form.agencyContactNumber}\nEmail: ${form.agencyEmail}\nOffice Address: ${form.officeAddress}\nNotes: ${form.agencyOtherDetails || "N/A"}\n\nCANDIDATE DETAILS\nCandidate Name: ${form.candidateName}\nDegree/Diploma: ${form.degreeType}\nCourse: ${form.courseName}\nTenure: ${form.studyTenure}\nPassing Year: ${form.passingYear}\nEnrollment/Roll No: ${form.enrollNo}\nClass/Grade: ${form.gradeObtained}\nBacklog: ${form.backlog}\nStudy Mode: ${form.studyMode}\nContact Email: ${form.contactEmail}\nContact Phone: ${form.contactNumber}\n\nATTACHED FILES\nDegree Certificate: ${form.degreeCertificate}\nFinal Marksheet: ${form.finalMarksheet}\nOther Documents: ${form.otherDocuments.join(", ") || "None"}\n\n(Please attach the scanned documents to this email.)`
-  );
+
+const emailBody = encodeURIComponent(
+  `AGENCY DETAILS
+Company/Agency: ${form.agencyName}
+Phone: ${form.agencyContactNumber}
+Email: ${form.agencyEmail}
+Office Address: ${form.officeAddress}
+Notes: ${form.agencyOtherDetails || "N/A"}
+
+CANDIDATE DETAILS
+Candidate Name: ${form.candidateName}
+Degree/Diploma: ${form.degreeType}
+Course: ${form.courseName}
+Tenure: ${form.studyTenure}
+Passing Year: ${form.passingYear}
+Enrollment/Roll No: ${form.enrollNo}
+Class/Grade: ${form.gradeObtained}
+Backlog: ${form.backlog}
+Study Mode: ${form.studyMode}
+Contact Email: ${form.contactEmail}
+Contact Phone: ${form.contactNumber}
+
+ATTACHED FILES
+Degree Certificate: ${form.degreeCertificate?.name || "Not uploaded"}
+Final Marksheet: ${form.finalMarksheet?.name || "Not uploaded"}
+Other Documents: ${
+    form.otherDocuments.map((file) => file.name).join(", ") || "None"
+  }
+
+(Please attach the scanned documents to this email.)`
+);
+
 
   /* ---------- Progress (derived from the form state) ---------- */
   const filled = (v) => String(v || "").trim() !== "";
@@ -189,7 +444,9 @@ export default function StudentVerificationClient() {
     form.contactEmail,
     form.contactNumber,
   ].every(filled);
-  const docsDone = [form.degreeCertificate, form.finalMarksheet].every(filled);
+  const docsDone = Boolean(
+  form.degreeCertificate && form.finalMarksheet
+);
 
   const requiredValues = [
     form.agencyName,
@@ -207,8 +464,8 @@ export default function StudentVerificationClient() {
     form.studyMode,
     form.contactEmail,
     form.contactNumber,
-    form.degreeCertificate,
-    form.finalMarksheet,
+    Boolean(form.degreeCertificate),
+    Boolean(form.finalMarksheet),
   ];
   const percent = Math.round(
     (requiredValues.filter(filled).length / requiredValues.length) * 100
@@ -377,32 +634,33 @@ export default function StudentVerificationClient() {
                 <div className="p-6 sm:p-10">
                   {validated ? (
                     /* ============ RECEIPT / SUMMARY ============ */
-                    <div className="space-y-7">
-                      <div className="flex items-start gap-4 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50 p-5 text-xs text-amber-950 shadow-sm">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-100">
-                          <CheckCircle2 className="h-6 w-6 text-amber-600" />
-                        </span>
-                        <div>
-                          <p className="text-sm font-black">
-                            Verification Request Validated — Ready for Official
-                            Dispatch
-                          </p>
-                          <p className="mt-1 leading-relaxed">
-                            Automated verification database lookup and server
-                            upload are not connected on this frontend. Your
-                            verification request summary is ready—dispatch it
-                            via email to{" "}
-                            <strong>
-                              {studentVerificationData.registrarContact.email}
-                            </strong>{" "}
-                            with your scanned documents attached, or print this
-                            summary for official postal/in-person verification.
-                          </p>
-                        </div>
-                      </div>
+                    <div ref={successSummaryRef} className="space-y-7">
+                      <div className="flex items-start gap-4 rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 to-green-50 p-5 text-xs text-emerald-950 shadow-sm">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                          </span>
 
-                      {/* Receipt */}
-                      <div className="relative">
+                          <div>
+                            <p className="text-sm font-black">
+                              Verification Request Submitted Successfully
+                            </p>
+
+                            <p className="mt-1 leading-relaxed">
+                              Your request has been saved successfully.
+                              Your Reference ID is{" "}
+                              <strong>#{submissionResult?.recordId}</strong>.
+                              {submissionResult?.emailStatus === "sent"
+                                ? " Email notification has also been sent to the concerned office."
+                                : " Email notification could not be sent. The submitted request is saved."}
+                            </p>
+                          </div>
+                        </div>
+
+                     {/* Receipt */}
+                      <div
+                        id="verification-print-summary"
+                        className="relative"
+                      >
                         <div className="relative overflow-hidden rounded-3xl border-2 border-[#12395B]/20 bg-gradient-to-br from-white via-[#FFFCF7] to-[#FFF6DD] shadow-xl">
                           <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#07162a] via-[#12395B] to-[#07162a] px-6 py-4 text-white">
                             <h3 className="font-serif text-lg font-black text-[#F7E3A8] sm:text-xl">
@@ -430,14 +688,15 @@ export default function StudentVerificationClient() {
                                 </dd>
                               </div>
                             ))}
+
                             <div className="rounded-2xl border border-gray-100 bg-white p-3.5 shadow-sm sm:col-span-2">
                               <dt className="text-[10px] font-extrabold uppercase tracking-wider text-[#A30D2D]">
                                 Documents Selected
                               </dt>
                               <dd className="mt-1 break-words font-bold text-[#242126]">
-                                {form.degreeCertificate}, {form.finalMarksheet}
+                                {form.degreeCertificate?.name}, {form.finalMarksheet?.name}
                                 {form.otherDocuments.length > 0
-                                  ? `, ${form.otherDocuments.join(", ")}`
+                                  ? `, ${form.otherDocuments.map((file) => file.name).join(", ")}`
                                   : ""}
                               </dd>
                             </div>
@@ -457,7 +716,7 @@ export default function StudentVerificationClient() {
                         </a>
                         <button
                           type="button"
-                          onClick={() => window.print()}
+                          onClick={handlePrint}
                           className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#12395B] bg-[#F7E3A8] px-5 py-3.5 text-xs font-extrabold text-[#12395B] shadow-[4px_4px_0_0_#12395B] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#12395B]"
                         >
                           <Printer className="h-4 w-4" />
@@ -775,11 +1034,11 @@ export default function StudentVerificationClient() {
                           >
                             <FileDrop
                               required
-                              fileLabel={form.degreeCertificate}
+                              fileLabel={form.degreeCertificate?.name || ""}
                               onChange={(e) =>
                                 setForm({
                                   ...form,
-                                  degreeCertificate: e.target.files?.[0]?.name || "",
+                                  degreeCertificate: e.target.files?.[0] || null,
                                 })
                               }
                             />
@@ -790,11 +1049,11 @@ export default function StudentVerificationClient() {
                           >
                             <FileDrop
                               required
-                              fileLabel={form.finalMarksheet}
+                              fileLabel={form.finalMarksheet?.name || ""}
                               onChange={(e) =>
                                 setForm({
                                   ...form,
-                                  finalMarksheet: e.target.files?.[0]?.name || "",
+                                  finalMarksheet: e.target.files?.[0] || null,
                                 })
                               }
                             />
@@ -802,27 +1061,57 @@ export default function StudentVerificationClient() {
                           <Field label="Any Other Relevant Academic Documents (multiple files supported)">
                             <FileDrop
                               multiple
-                              fileLabel={form.otherDocuments.join(", ")}
+                              fileLabel={form.otherDocuments.map((file) => file.name).join(", ")}
                               onChange={(e) =>
                                 setForm({
                                   ...form,
-                                  otherDocuments: Array.from(
-                                    e.target.files || []
-                                  ).map((f) => f.name),
+                                  otherDocuments: Array.from(e.target.files || []),
                                 })
                               }
                             />
                           </Field>
                         </div>
                       </div>
+                      <div className="flex justify-center">
+  <Turnstile
+    key={captchaKey}
+    siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+    onSuccess={(token) => {
+      setTurnstileToken(token);
+      setError("");
+    }}
+    onExpire={() => {
+      setTurnstileToken("");
+      setError("Verification expired. Please verify again.");
+    }}
+    onError={() => {
+      setTurnstileToken("");
+      setError("Verification failed. Please try again.");
+    }}
+    options={{
+      theme: "light",
+      size: "normal",
+    }}
+  />
+</div>
 
-                      <button
-                        type="submit"
-                        className="group inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#12395B] bg-gradient-to-r from-[#8A0A22] via-[#A30D2D] to-[#640619] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-[6px_6px_0_0_#12395B] transition-all duration-200 hover:-translate-y-1 hover:shadow-[9px_9px_0_0_#C5A15B]"
-                      >
-                        <Send className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                        Validate Verification Request
-                      </button>
+                     <button
+  type="submit"
+  disabled={submitting}
+  className="group inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#12395B] bg-gradient-to-r from-[#8A0A22] via-[#A30D2D] to-[#640619] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-[6px_6px_0_0_#12395B] transition-all duration-200 hover:-translate-y-1 hover:shadow-[9px_9px_0_0_#C5A15B] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+>
+  {submitting ? (
+    <>
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+      Submitting Request...
+    </>
+  ) : (
+    <>
+      <Send className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+      Submit Verification Request
+    </>
+  )}
+</button>
                     </form>
                   )}
                 </div>

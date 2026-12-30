@@ -89,7 +89,7 @@ function HallOfFameTrophy({ years }) {
           const a = (i / years.length) * Math.PI * 2 - Math.PI / 2;
           return (
             <div
-              key={y}
+              key={`${y}-${i}`}
               className="absolute -translate-x-1/2 -translate-y-1/2"
               style={{ left: c + Math.cos(a) * r, top: c + Math.sin(a) * r }}
             >
@@ -280,9 +280,9 @@ export default function AchievementsPage() {
       body: "Acknowledged by corporate staffing platforms for logging 1,200+ offer letters across 250+ top MNCs and Fortune 500 recruitment panels.",
     },
     {
-      year: "2022",
-      title: "20 Years of Educational Excellence Commemoration",
-      body: "Celebrating two decades of uninterrupted quality professional education, research publications, and graduating over 10,000 successful alumni across the globe.",
+      year: String(new Date().getFullYear()),
+      title: `${new Date().getFullYear() - 2009}+ Years of Educational Excellence`,
+      body: "Celebrating years of quality professional education, research publications, and graduating successful alumni across the globe.",
     },
   ];
 

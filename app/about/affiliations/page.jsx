@@ -45,7 +45,7 @@ const approvals = [
   {
     short: "RDVV",
     label: "RDVV Affiliation",
-    title: "Rani Durgawati Vishwavidyalaya, Jabalpur",
+    title: "Rani Durgavati Vishwavidyalaya, Jabalpur",
     desc: "A prestigious historic university in Jabalpur. Affiliation granted for Master of Business Administration (MBA Dual Specialization) and MBA in Hospital Administration, with curriculum certified to global corporate standards.",
     footLabel: "Department:",
     footValue: "Faculty of Management Studies",
@@ -375,7 +375,7 @@ export default function AffiliationsPage() {
                 style={{ animationDelay: "0.2s" }}
               >
                 Full statutory authorization from AICTE New Delhi, Rajiv Gandhi
-                Proudyogiki Vishwavidyalaya (RGPV) Bhopal, and Rani Durgawati
+                Proudyogiki Vishwavidyalaya (RGPV) Bhopal, and Rani Durgavati
                 Vishwavidyalaya (RDVV) Jabalpur.
               </p>
 

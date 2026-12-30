@@ -112,7 +112,7 @@ export default function Footer() {
               </div>
 
               <span className="text-xs font-medium leading-relaxed text-white/80">
-                Rani Durgawati Vishwavidyalaya (MBA)
+                Rani Durgavati Vishwavidyalaya (MBA)
               </span>
             </div>
 

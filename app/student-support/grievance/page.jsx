@@ -414,14 +414,24 @@ export default function GrievancePage() {
                         }
                         className="w-full rounded-xl border border-[#C5A15B]/40 bg-[#FFFCF7] px-3.5 py-2.5 text-xs text-[#12395B] transition-colors focus:border-[#A30D2D] focus:bg-white focus:outline-none"
                       >
-                        <option>Computer Science & Engineering</option>
-                        <option>CSE (AI & Machine Learning)</option>
-                        <option>CSE (IoT & Cyber Security)</option>
-                        <option>Civil Engineering</option>
-                        <option>Mechanical Engineering</option>
-                        <option>Electronics & Communication</option>
-                        <option>Management Studies (MBA)</option>
-                        <option>Polytechnic Diploma</option>
+                        <option>B.Tech Computer Science &amp; Engineering</option>
+                          <option>B.Tech CSE (AI &amp; Machine Learning)</option>
+                          <option>B.Tech CSE (IoT &amp; Cyber Security including Blockchain)</option>
+                          <option>B.Tech CSE (Data Science)</option>
+                          <option>B.Tech Civil Engineering</option>
+                          <option>B.Tech Mechanical Engineering</option>
+                          <option>B.Tech Electronics &amp; Communication Engineering</option>
+
+                          <option>MBA (Dual Specialization: Mkt, Fin, HR)</option>
+                          <option>MBA (Hospital Administration)</option>
+
+                          <option>M.Tech Computer Science &amp; Engineering</option>
+                          <option>M.Tech Structural Engineering</option>
+                          <option>M.Tech Embedded Systems</option>
+                          <option>M.Tech Data Sciences</option>
+
+                          <option>Polytechnic Diploma in Computer Science</option>
+                          <option>Polytechnic Diploma in Mechanical Engineering</option>
                       </select>
                     </div>
 
