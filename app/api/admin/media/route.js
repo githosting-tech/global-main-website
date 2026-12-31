@@ -153,8 +153,7 @@ export async function POST(request) {
     console.error("[Admin Media POST Error]", error);
     // Clean up orphaned file if DB insert failed
     if (saved) {
-      const mType = saved.storagePath.split("/")[2];
-      await deleteStoredFile(mType, saved.fileName);
+      await deleteStoredFile(saved.mediaType, saved.fileName);
     }
     return NextResponse.json(
       { error: error?.message || "Failed to upload file." },

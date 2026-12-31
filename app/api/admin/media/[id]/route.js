@@ -146,8 +146,7 @@ export async function PATCH(request, { params }) {
   } catch (error) {
     console.error("[Admin Media PATCH Error]", error);
     if (newlySaved) {
-      const mType = newlySaved.storagePath.split("/")[2];
-      await deleteStoredFile(mType, newlySaved.fileName);
+      await deleteStoredFile(newlySaved.mediaType, newlySaved.fileName);
     }
     return NextResponse.json(
       { error: "Failed to update media file." },
