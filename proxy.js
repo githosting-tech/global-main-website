@@ -4,27 +4,31 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "./lib/admin/session";
 export function proxy(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+
+  // Opaque MySQL-backed session tokens (64 hex chars, no dots) are verified
+  // inside app/admin/layout.jsx (requireAdminSession) against MySQL admin_sessions.
+  const isOpaqueDbToken = Boolean(token) && /^[a-f0-9]{64}$/i.test(token);
   const hasSharedSecret =
     Boolean(process.env.SESSION_SECRET) &&
     process.env.SESSION_SECRET.length >= 16;
 
-  // When a shared SESSION_SECRET is configured, verify cryptographically in proxy.
-  // Otherwise, fall through when a cookie exists so app/admin/layout.jsx
-  // (requireAdminSession in the Node API region) performs full HMAC + MySQL verification
-  // instead of falsely rejecting valid cookies across Vercel edge/lambda regions.
-  const session = token
-    ? hasSharedSecret
-      ? verifySessionToken(token)
-      : { deferredToServer: true }
-    : null;
+  const isLegacyValidJwt =
+    Boolean(token) &&
+    token.includes(".") &&
+    hasSharedSecret &&
+    Boolean(verifySessionToken(token));
 
-  if (pathname.startsWith("/admin") && !session) {
+  const hasCandidateSession = isOpaqueDbToken || isLegacyValidJwt;
+
+  if (pathname.startsWith("/admin") && !hasCandidateSession) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (pathname === "/login" && session && hasSharedSecret) {
+  // Only redirect away from /login for verified legacy JWTs;
+  // opaque DB tokens are checked by app/login/page.jsx against MySQL to avoid redirect loops.
+  if (pathname === "/login" && isLegacyValidJwt) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 
