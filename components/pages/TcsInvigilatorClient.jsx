@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Turnstile } from "@marsidev/react-turnstile";
 import {
   ShieldCheck,
   FileCheck2,
@@ -72,14 +73,18 @@ export default function TcsInvigilatorClient() {
     maritalStatus: "",
     hasExperience: "No",
     experienceMonths: "",
-    panFile: "",
-    aadharFile: "",
-    bankStatementFile: "",
+    panFile: null,
+    aadharFile: null,
+    bankStatementFile: null,
   });
   const [error, setError] = useState("");
   const [validatedSummary, setValidatedSummary] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submission, setSubmission] = useState(null);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
@@ -106,19 +111,78 @@ export default function TcsInvigilatorClient() {
       setError("Please enter your prior online exam invigilation experience in months.");
       return;
     }
-    if (!form.panFile || !form.aadharFile || !form.bankStatementFile) {
+    if ((!form.panFile && !submission?.documents?.pan) ||
+        (!form.aadharFile && !submission?.documents?.aadhaar) ||
+        (!form.bankStatementFile && !submission?.documents?.bank)) {
       setError("Please attach all 3 required documents: PAN Card, Aadhaar Card, and Bank Statement.");
       return;
     }
+    if (!turnstileToken) {
+      setError("Please complete the security verification.");
+      return;
+    }
+    if (form.hasExperience === "Yes" &&
+        (!/^\d+$/.test(String(form.experienceMonths)) ||
+         Number(form.experienceMonths) > 600)) {
+      setError("Please enter valid experience months (0–600).");
+      return;
+    }
 
-    setValidatedSummary(true);
+    setIsSubmitting(true);
+    try {
+      const payload = new FormData();
+      payload.append("name", form.name.trim());
+      payload.append("dob", form.dob);
+      payload.append("phone", form.phone.trim());
+      payload.append("address", form.address.trim());
+      payload.append("qualification", form.qualification.trim());
+      payload.append("currentEmployment", form.currentEmployment.trim());
+      payload.append("gender", form.gender);
+      payload.append("maritalStatus", form.maritalStatus);
+      payload.append("hasExperience", form.hasExperience);
+      payload.append("experienceMonths", form.hasExperience === "Yes" ? form.experienceMonths : "");
+      if (form.panFile) payload.append("panFile", form.panFile);
+      if (form.aadharFile) payload.append("aadharFile", form.aadharFile);
+      if (form.bankStatementFile) payload.append("bankStatementFile", form.bankStatementFile);
+      if (submission?.recordId) {
+        payload.append("recordId", String(submission.recordId));
+        payload.append("referenceId", submission.referenceId);
+        payload.append("editToken", submission.editToken);
+      }
+      payload.append("token", turnstileToken);
+
+      const response = await fetch("/api/tcs-invigilators/submit", {
+        method: "POST",
+        body: payload,
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        setTurnstileToken("");
+        setCaptchaKey((value) => value + 1);
+        setError(result.message || "Unable to submit the form. Please try again.");
+        return;
+      }
+
+      setSubmission(result);
+      setValidatedSummary(true);
+      setTurnstileToken("");
+      setError("");
+    } catch (submitError) {
+      console.error("TCS invigilator submission error:", submitError);
+      setTurnstileToken("");
+      setCaptchaKey((value) => value + 1);
+      setError(submitError.message || "Unable to submit the form. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const inputCls =
     "w-full rounded-2xl border-2 border-gray-200 bg-[#F3F6FA] px-4 py-3 text-xs outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#12395B] focus:bg-white focus:shadow-[0_0_0_4px_rgba(18,57,91,0.12)] disabled:cursor-not-allowed disabled:opacity-50";
 
   /* ---------- Question-palette progress (derived from form state) ---------- */
-  const filled = (v) => String(v || "").trim() !== "";
+  const filled = (v) =>
+    v instanceof File ? Boolean(v.name) : String(v || "").trim() !== "";
   const palette = [
     filled(form.name),
     filled(form.dob),
@@ -128,9 +192,9 @@ export default function TcsInvigilatorClient() {
     filled(form.currentEmployment),
     filled(form.gender),
     filled(form.maritalStatus),
-    filled(form.panFile),
-    filled(form.aadharFile),
-    filled(form.bankStatementFile),
+    filled(form.panFile || submission?.documents?.pan?.filename),
+    filled(form.aadharFile || submission?.documents?.aadhaar?.filename),
+    filled(form.bankStatementFile || submission?.documents?.bank?.filename),
   ];
   const doneCount = palette.filter(Boolean).length;
   const percent = Math.round((doneCount / palette.length) * 100);
@@ -317,16 +381,16 @@ export default function TcsInvigilatorClient() {
                         </span>
                         <div>
                           <p className="text-sm font-black">
-                            Form Validated — Backend Dispatch Not Configured
+                            {submission?.emailStatus === "sent"
+                              ? "Application Submitted Successfully"
+                              : "Application Saved Successfully"}
                           </p>
                           <p className="mt-1 leading-relaxed">
-                            All TCS iON Invigilator fields and document
-                            attachments passed validation. Note that the legacy
-                            PHP mailer (<code>tcsmail.php</code>) is not connected
-                            to this Next.js frontend—please email your scanned PAN
-                            Card, Aadhaar, and Bank Statement to{" "}
-                            <strong>mail@global.org.in</strong> or submit them at
-                            the BGIEM Examination Cell.
+                            Your TCS iON Invigilator application has been received.
+                            Reference ID: <strong>{submission?.referenceId}</strong>.
+                            {submission?.emailStatus === "sent"
+                              ? " The Examination Cell notification has been sent."
+                              : " Your application is saved, but the notification email could not be sent. The Examination Cell can still process your application."}
                           </p>
                         </div>
                       </div>
@@ -373,8 +437,8 @@ export default function TcsInvigilatorClient() {
                                 Attached Documents
                               </dt>
                               <dd className="mt-1 break-words font-bold text-[#242126]">
-                                PAN: {form.panFile} • Aadhaar: {form.aadharFile} •
-                                Bank: {form.bankStatementFile}
+                                PAN: {form.panFile?.name || submission?.documents?.pan?.filename} • Aadhaar: {form.aadharFile?.name || submission?.documents?.aadhaar?.filename} •
+                                Bank: {form.bankStatementFile?.name || submission?.documents?.bank?.filename}
                               </dd>
                             </div>
                           </dl>
@@ -386,13 +450,15 @@ export default function TcsInvigilatorClient() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setValidatedSummary(false)}
-                        className="cursor-pointer rounded-2xl border-2 border-[#12395B] bg-[#F7E3A8] px-6 py-3 text-xs font-extrabold text-[#12395B] shadow-[4px_4px_0_0_#12395B] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#12395B]"
-                      >
-                        Edit Form Details
-                      </button>
+                      {submission?.editToken && !submission?.isUpdate && (
+                        <button
+                          type="button"
+                          onClick={() => { setValidatedSummary(false); setTurnstileToken(""); setCaptchaKey((value) => value + 1); }}
+                          className="cursor-pointer rounded-2xl border-2 border-[#12395B] bg-[#F7E3A8] px-6 py-3 text-xs font-extrabold text-[#12395B] shadow-[4px_4px_0_0_#12395B] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#12395B]"
+                        >
+                          Edit Form Details
+                        </button>
+                      )}
                     </div>
                   ) : (
                     /* ============ FORM ============ */
@@ -613,7 +679,7 @@ export default function TcsInvigilatorClient() {
                                     className={`truncate text-xs font-semibold ${form[f.key] ? "text-emerald-700" : "text-gray-500"
                                       }`}
                                   >
-                                    {form[f.key] || "Choose file (.pdf, .jpg, .png)"}
+                                    {form[f.key]?.name || (f.key === "panFile" ? submission?.documents?.pan?.filename : f.key === "aadharFile" ? submission?.documents?.aadhaar?.filename : submission?.documents?.bank?.filename) || "Choose file (.pdf, .jpg, .png)"}
                                   </span>
                                 </span>
                                 <span className="shrink-0 rounded-xl bg-gradient-to-r from-[#12395B] to-[#1c527f] px-4 py-2 text-[11px] font-bold text-white shadow-md">
@@ -626,7 +692,7 @@ export default function TcsInvigilatorClient() {
                                   onChange={(e) =>
                                     setForm({
                                       ...form,
-                                      [f.key]: e.target.files?.[0]?.name || "",
+                                      [f.key]: e.target.files?.[0] || null,
                                     })
                                   }
                                 />
@@ -635,12 +701,26 @@ export default function TcsInvigilatorClient() {
                           ))}
                         </div>
 
+                        <div className="pt-2">
+                          <Turnstile
+                            key={captchaKey}
+                            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
+                            onSuccess={(token) => {
+                              setTurnstileToken(token);
+                              setError("");
+                            }}
+                            onExpire={() => setTurnstileToken("")}
+                            onError={() => setTurnstileToken("")}
+                          />
+                        </div>
+
                         <button
                           type="submit"
-                          className="group inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#12395B] bg-gradient-to-r from-[#8A0A22] via-[#A30D2D] to-[#640619] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-[6px_6px_0_0_#12395B] transition-all duration-200 hover:-translate-y-1 hover:shadow-[9px_9px_0_0_#C5A15B]"
+                          disabled={isSubmitting}
+                          className="group inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#12395B] bg-gradient-to-r from-[#8A0A22] via-[#A30D2D] to-[#640619] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-[6px_6px_0_0_#12395B] transition-all duration-200 hover:-translate-y-1 hover:shadow-[9px_9px_0_0_#C5A15B] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <Send className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                          Validate Invigilator Form
+                          {isSubmitting ? (submission?.recordId ? "Updating Application..." : "Submitting Application...") : (submission?.recordId ? "Update Invigilator Form" : "Submit Invigilator Form")}
                         </button>
                       </div>
                     </form>

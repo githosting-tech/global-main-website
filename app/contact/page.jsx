@@ -26,19 +26,39 @@ export default function ContactPage() {
     name: "",
     phone: "",
     email: "",
-    subject: "Admission Inquiry",
+    subject: "Admission & Branch Counseling",
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    setSubmitError("");
+
+    try {
+      const response = await fetch("/api/contact/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to submit your enquiry. Please try again.");
+      }
+
       setSubmitted(true);
-    }, 600);
+    } catch (error) {
+      setSubmitError(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const contactDesks = [
@@ -375,11 +395,12 @@ export default function ContactPage() {
                   <button
                     onClick={() => {
                       setSubmitted(false);
+                      setSubmitError("");
                       setFormData({
                         name: "",
                         phone: "",
                         email: "",
-                        subject: "Admission Inquiry",
+                        subject: "Admission & Branch Counseling",
                         message: "",
                       });
                     }}
@@ -390,6 +411,12 @@ export default function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+                  {submitError && (
+                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                      {submitError}
+                    </div>
+                  )}
+
                   <div>
                     <label className="mb-1.5 block font-bold text-[#12395B]">
                       Full Name <span className="text-red-500">*</span>
