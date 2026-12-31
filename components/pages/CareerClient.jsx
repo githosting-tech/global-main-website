@@ -19,8 +19,8 @@ import {
   Building2,
   Upload,
 } from "lucide-react";
-import { careerData } from "@/lib/data/extraPagesData";
 import CompactPageHero from "@/components/common/CompactPageHero";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 /* ---------- Scroll reveal ---------- */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -63,7 +63,7 @@ const inputCls =
 const labelCls =
   "mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-[#12395B]";
 
-export default function CareerClient() {
+export default function CareerClient({ openings = [], staticCareerData }) {
   const [selectedJob, setSelectedJob] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -73,11 +73,16 @@ export default function CareerClient() {
     qualification: "",
     currentEmployment: "",
     experienceMonths: "",
-    positionApplied: "Software Developer",
+    positionApplied: openings[0]?.title || "Faculty / Academic Position",
     resumeName: "",
   });
+  const [resumeFile, setResumeFile] = useState(null);
   const [error, setError] = useState("");
   const [previewReady, setPreviewReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const [submissionResult, setSubmissionResult] = useState(null);
 
   function handleSelectJob(job) {
     setFormData((prev) => ({ ...prev, positionApplied: job.title }));
@@ -91,8 +96,9 @@ export default function CareerClient() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setError("");
 
     if (!formData.name.trim() || !formData.dob.trim() || !formData.contact.trim()) {
@@ -100,19 +106,65 @@ export default function CareerClient() {
       return;
     }
     if (!/^[0-9+\-\s]{10,15}$/.test(formData.contact.trim())) {
-      setError("Please enter a valid 10-digit contact number.");
+      setError("Please enter a valid contact number.");
       return;
     }
     if (!formData.address.trim() || !formData.qualification.trim()) {
       setError("Please provide your Address and Highest Qualification.");
       return;
     }
-    if (!formData.resumeName) {
+    const dob = new Date(`${formData.dob}T00:00:00`);
+    if (Number.isNaN(dob.getTime()) || dob > new Date()) {
+      setError("Please enter a valid Date of Birth.");
+      return;
+    }
+    const experience = formData.experienceMonths === "" ? 0 : Number(formData.experienceMonths);
+    if (!Number.isInteger(experience) || experience < 0 || experience > 600) {
+      setError("Experience must be between 0 and 600 months.");
+      return;
+    }
+    if (!resumeFile) {
       setError("Please attach your Resume / CV file before continuing.");
       return;
     }
+    if (!turnstileToken) {
+      setError("Please complete the security verification.");
+      return;
+    }
 
-    setPreviewReady(true);
+    try {
+      setSubmitting(true);
+      const payload = new FormData();
+      payload.append("name", formData.name.trim());
+      payload.append("dob", formData.dob);
+      payload.append("contact", formData.contact.trim());
+      payload.append("address", formData.address.trim());
+      payload.append("qualification", formData.qualification.trim());
+      payload.append("currentEmployment", formData.currentEmployment.trim());
+      payload.append("experienceMonths", String(experience));
+      payload.append("positionApplied", formData.positionApplied);
+      payload.append("resume", resumeFile);
+      payload.append("token", turnstileToken);
+
+      const response = await fetch("/api/career/submit", { method: "POST", body: payload });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setTurnstileToken("");
+        setCaptchaKey((value) => value + 1);
+        setError(result.message || "Unable to submit your application. Please try again.");
+        return;
+      }
+      setSubmissionResult(result);
+      setPreviewReady(true);
+      setTurnstileToken("");
+    } catch (submitError) {
+      console.error("Career application submission error:", submitError);
+      setTurnstileToken("");
+      setCaptchaKey((value) => value + 1);
+      setError("Unable to submit your application. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   // Close modal with Escape
@@ -123,12 +175,6 @@ export default function CareerClient() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedJob]);
 
-  const mailtoSubject = encodeURIComponent(
-    `Career Application: ${formData.positionApplied} — ${formData.name}`
-  );
-  const mailtoBody = encodeURIComponent(
-    `Position Applied: ${formData.positionApplied}\nName: ${formData.name}\nDOB: ${formData.dob}\nContact: ${formData.contact}\nAddress: ${formData.address}\nHighest Qualification: ${formData.qualification}\nCurrent Employment: ${formData.currentEmployment || "N/A"}\nExperience (Months): ${formData.experienceMonths || "0"}\nAttached Resume File: ${formData.resumeName}\n\nNote: Please find my resume attached to this email.`
-  );
 
   const pad = (n) => String(n).padStart(2, "0");
 
@@ -173,8 +219,8 @@ export default function CareerClient() {
         cardTitle="Institutional Opportunities"
         iconName="Briefcase"
         highlights={[
-          { value: String(careerData.openings.length), label: "Openings" },
-          { value: String(careerData.policies.length), label: "Policy PDF" },
+          { value: String(openings.length), label: "Openings" },
+          { value: String(staticCareerData.policies.length), label: "Policy PDF" },
           { value: "Jabalpur", label: "Campus" },
         ]}
         bottomEdgeColor="text-[#FFFCF7]"
@@ -216,7 +262,7 @@ export default function CareerClient() {
           </Reveal>
 
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
-            {careerData.openings.map((job, i) => (
+            {openings.map((job, i) => (
               <Reveal key={job.id} delay={(i % 2) * 120}>
                 <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] border border-[#C5A15B]/35 bg-white p-7 shadow-md transition-all duration-500 hover:-translate-y-2 hover:border-[#A30D2D]/40 hover:shadow-[0_28px_60px_-18px_rgba(163,13,45,0.4)] sm:p-8">
                   {/* left accent */}
@@ -307,7 +353,7 @@ export default function CareerClient() {
           </div>
 
           {/* Employment Rules Banner */}
-          {careerData.policies.map((doc) => (
+          {staticCareerData.policies.map((doc) => (
             <Reveal key={doc.title}>
               <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-[2rem] border border-[#E6C677]/40 bg-gradient-to-br from-[#2A050F] via-[#720D27] to-[#A30D2D] p-7 text-white shadow-2xl sm:flex-row sm:items-center sm:p-9">
                 <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[#E6C677]/25 blur-3xl" />
@@ -385,10 +431,10 @@ export default function CareerClient() {
                       <Phone className="h-4 w-4 text-[#A30D2D]" />
                     </span>
                     <a
-                      href={`tel:${careerData.hrContact.phone}`}
+                      href={`tel:${staticCareerData.hrContact.phone}`}
                       className="font-bold text-[#242126] transition-colors hover:text-[#A30D2D]"
                     >
-                      {careerData.hrContact.phone}
+                      {staticCareerData.hrContact.phone}
                     </a>
                   </p>
                   <p className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-sm">
@@ -396,23 +442,23 @@ export default function CareerClient() {
                       <Mail className="h-4 w-4 text-[#A30D2D]" />
                     </span>
                     <a
-                      href={`mailto:${careerData.hrContact.email}`}
+                      href={`mailto:${staticCareerData.hrContact.email}`}
                       className="break-all font-bold text-[#242126] transition-colors hover:text-[#A30D2D]"
                     >
-                      {careerData.hrContact.email}
+                      {staticCareerData.hrContact.email}
                     </a>
                   </p>
                   <p className="flex items-start gap-3 rounded-2xl bg-white/80 p-3 shadow-sm">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C5A15B]/20">
                       <MapPin className="h-4 w-4 text-[#C5A15B]" />
                     </span>
-                    <span className="pt-1.5">{careerData.hrContact.address}</span>
+                    <span className="pt-1.5">{staticCareerData.hrContact.address}</span>
                   </p>
                   <p className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-sm">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C5A15B]/20">
                       <Clock className="h-4 w-4 text-[#C5A15B]" />
                     </span>
-                    <span>{careerData.hrContact.hours}</span>
+                    <span>{staticCareerData.hrContact.hours}</span>
                   </p>
                 </div>
               </div>
@@ -435,15 +481,12 @@ export default function CareerClient() {
                           </span>
                           <div>
                             <p className="text-sm font-black">
-                              Application Summary Ready for HR Dispatch
+                              Application Submitted Successfully
                             </p>
                             <p className="mt-1 leading-relaxed">
-                              Automated server upload is not configured on this
-                              static portal. Your details have been
-                              validated—send them directly via email to{" "}
-                              <strong>{careerData.hrContact.email}</strong>{" "}
-                              (attach <code>{formData.resumeName}</code>) or
-                              submit at the campus HR office.
+                              Your career application has been saved successfully.
+                              Our HR team will review your details. Your reference
+                              number is <strong>#{submissionResult?.recordId}</strong>.
                             </p>
                           </div>
                         </div>
@@ -454,7 +497,10 @@ export default function CareerClient() {
                             ["Applicant Name", formData.name],
                             ["Date of Birth", formData.dob],
                             ["Contact No.", formData.contact],
+                            ["Address", formData.address],
                             ["Highest Qualification", formData.qualification],
+                            ["Current Employment", formData.currentEmployment || "N/A"],
+                            ["Experience (Months)", formData.experienceMonths || "0"],
                             ["Resume File", formData.resumeName],
                           ].map(([k, v]) => (
                             <div
@@ -471,22 +517,18 @@ export default function CareerClient() {
                           ))}
                         </dl>
 
-                        <div className="flex flex-wrap gap-3">
-                          <a
-                            href={`mailto:${careerData.hrContact.email}?subject=${mailtoSubject}&body=${mailtoBody}`}
-                            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8A0A22] to-[#640619] px-6 py-3.5 text-xs font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-10px_rgba(163,13,45,0.7)]"
-                          >
-                            <Mail className="h-4 w-4" />
-                            Compose Email to HR
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => setPreviewReady(false)}
-                            className="cursor-pointer rounded-2xl border-2 border-gray-300 px-5 py-3.5 text-xs font-bold text-[#242126] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#12395B] hover:bg-gray-50"
-                          >
-                            Edit Application
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewReady(false);
+                            setSubmissionResult(null);
+                            setResumeFile(null);
+                            setFormData((prev) => ({ ...prev, resumeName: "" }));
+                          }}
+                          className="cursor-pointer rounded-2xl border-2 border-gray-300 px-5 py-3.5 text-xs font-bold text-[#242126] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#12395B] hover:bg-gray-50"
+                        >
+                          Submit Another Application
+                        </button>
                       </div>
                     ) : (
                       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -520,7 +562,7 @@ export default function CareerClient() {
                               }
                               className={`${inputCls} cursor-pointer font-bold`}
                             >
-                              {careerData.openings.map((o) => (
+                              {openings.map((o) => (
                                 <option key={o.id} value={o.title}>
                                   {o.title}
                                 </option>
@@ -670,23 +712,33 @@ export default function CareerClient() {
                                 type="file"
                                 accept=".pdf,.doc,.docx"
                                 className="sr-only"
-                                onChange={(e) =>
-                                  setFormData({
-                                    ...formData,
-                                    resumeName: e.target.files?.[0]?.name || "",
-                                  })
-                                }
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0] || null;
+                                  setResumeFile(file);
+                                  setFormData({ ...formData, resumeName: file?.name || "" });
+                                }}
                               />
                             </label>
                           </div>
                         </div>
 
+                        <div className="pt-2">
+                          <Turnstile
+                            key={captchaKey}
+                            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
+                            onSuccess={setTurnstileToken}
+                            onExpire={() => setTurnstileToken("")}
+                            onError={() => setTurnstileToken("")}
+                          />
+                        </div>
+
                         <button
                           type="submit"
+                          disabled={submitting}
                           className="group mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#8A0A22] via-[#A30D2D] to-[#640619] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_14px_40px_-12px_rgba(163,13,45,0.8)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_-12px_rgba(163,13,45,0.95)]"
                         >
                           <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                          Prepare &amp; Validate Application
+                          {submitting ? "Submitting Application..." : "Submit Application"}
                         </button>
                       </form>
                     )}
@@ -741,7 +793,7 @@ export default function CareerClient() {
                   Key Responsibilities
                 </p>
                 <ul className="space-y-2 text-xs leading-relaxed text-gray-700">
-                  {selectedJob.responsibilities.map((r, idx) => (
+                  {(Array.isArray(selectedJob.responsibilities) ? selectedJob.responsibilities : []).map((r, idx) => (
                     <li
                       key={idx}
                       className="flex items-start gap-3 rounded-xl bg-[#FAF8F8] p-3"
