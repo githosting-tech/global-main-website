@@ -43,37 +43,43 @@ const outlineText = {
   color: "transparent",
 };
 
-export default function BlogsClient() {
+export default function BlogsClient({ blogs = blogsData }) {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
 
-  const categories = ["All", "Computer Science", "Academics"];
+  const categories = useMemo(
+    () => [
+      "All",
+      ...Array.from(new Set(blogs.map((b) => b.category).filter(Boolean))),
+    ],
+    [blogs]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return blogsData.filter((b) => {
+    return blogs.filter((b) => {
       if (category !== "All" && b.category !== category) return false;
       if (!q) return true;
       return (
-        b.title.toLowerCase().includes(q) ||
-        b.excerpt.toLowerCase().includes(q) ||
-        b.category.toLowerCase().includes(q)
+        String(b.title || "").toLowerCase().includes(q) ||
+        String(b.excerpt || "").toLowerCase().includes(q) ||
+        String(b.category || "").toLowerCase().includes(q)
       );
     });
-  }, [category, query]);
+  }, [blogs, category, query]);
 
   const featured = filtered[0];
   const rest = filtered.slice(1);
 
   const countFor = (cat) =>
     cat === "All"
-      ? blogsData.length
-      : blogsData.filter((b) => b.category === cat).length;
+      ? blogs.length
+      : blogs.filter((b) => b.category === cat).length;
 
   const pad = (n) => String(n).padStart(2, "0");
 
   const quickHighlights = [
-    { label: "Total Posts", value: String(blogsData.length) },
+    { label: "Total Posts", value: String(blogs.length) },
     { label: "Categories", value: String(categories.length - 1) },
     { label: "Campus Hub", value: "Global" },
   ];
@@ -216,7 +222,7 @@ export default function BlogsClient() {
                 {/* Floating top-right mini pill */}
                 <div className="hero-float-rev absolute -top-4 -right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E7C987] to-[#C5A15B] text-[#1B0A10] px-3 py-1 text-[10px] font-extrabold shadow-lg shadow-black/40">
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>{blogsData.length} Published Stories</span>
+                  <span>{blogs.length} Published Stories</span>
                 </div>
 
                 {/* Main Glassmorphic Card */}

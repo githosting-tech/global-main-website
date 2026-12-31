@@ -1,17 +1,17 @@
-import { readStore } from "@/lib/admin/store";
+import { getCollectionItems } from "@/lib/admin/dbStore";
 import CollectionModuleClient from "@/components/admin/CollectionModuleClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminDepartmentsPage() {
-  const store = readStore();
+export default async function AdminDepartmentsPage() {
+  const departments = await getCollectionItems("departments");
 
   return (
     <CollectionModuleClient
       collection="departments"
       title="Academic Departments"
-      subtitle="Manage BGIEM academic departments, Heads of Department (HODs), visions, and laboratory counts."
-      initialItems={store.departments || []}
+      subtitle="Manage BGIEM academic departments, HODs, visions, and laboratory records directly in MySQL."
+      initialItems={departments}
       addButtonLabel="Add Department"
       searchKeys={["name", "shortName", "hodName", "hodEmail", "tagline"]}
       columns={[
@@ -29,8 +29,6 @@ export default function AdminDepartmentsPage() {
         { name: "hodEmail", label: "HOD Email", type: "email", placeholder: "hod@global.org.in" },
         { name: "hodDesignation", label: "HOD Designation" },
         { name: "hodExperience", label: "HOD Experience" },
-        { name: "facultyCount", label: "Faculty Count", type: "number" },
-        { name: "labsCount", label: "Laboratory Count", type: "number" },
         { name: "vision", label: "Department Vision", type: "textarea", fullWidth: true },
         {
           name: "programsOffered",
@@ -42,4 +40,3 @@ export default function AdminDepartmentsPage() {
     />
   );
 }
-

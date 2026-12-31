@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Save, Loader2, Globe, Award, Phone, Search } from "lucide-react";
 import AdminCard from "./AdminCard";
+import FileUploadField from "./FileUploadField";
 import { useAdmin } from "./AdminThemeContext";
+import { extractApiError, updateWebsiteContent } from "@/services/adminApi";
 
 export default function WebsiteContentClient({ initialContent }) {
+  const router = useRouter();
   const { theme, showToast } = useAdmin();
   const isDark = theme === "dark";
 
@@ -17,9 +21,11 @@ export default function WebsiteContentClient({ initialContent }) {
     vision: initialContent?.vision || "",
     chairmanName: initialContent?.leadership?.chairman?.name || "",
     chairmanTitle: initialContent?.leadership?.chairman?.title || "",
+    chairmanImage: initialContent?.leadership?.chairman?.image || "",
     chairmanMessage: initialContent?.leadership?.chairman?.message || "",
     directorName: initialContent?.leadership?.director?.name || "",
     directorTitle: initialContent?.leadership?.director?.title || "",
+    directorImage: initialContent?.leadership?.director?.image || "",
     directorMessage: initialContent?.leadership?.director?.message || "",
     counselingHelpline: initialContent?.contact?.counselingHelpline || "",
     workingHours: initialContent?.contact?.workingHours || "",
@@ -32,45 +38,42 @@ export default function WebsiteContentClient({ initialContent }) {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/website", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          shortName: form.shortName,
-          tagline: form.tagline,
-          campusSize: form.campusSize,
-          vision: form.vision,
-          leadership: {
-            chairman: {
-              name: form.chairmanName,
-              title: form.chairmanTitle,
-              message: form.chairmanMessage,
-            },
-            director: {
-              name: form.directorName,
-              title: form.directorTitle,
-              message: form.directorMessage,
-            },
+      await updateWebsiteContent({
+        name: form.name,
+        shortName: form.shortName,
+        tagline: form.tagline,
+        campusSize: form.campusSize,
+        vision: form.vision,
+        leadership: {
+          chairman: {
+            name: form.chairmanName,
+            title: form.chairmanTitle,
+            image: form.chairmanImage,
+            message: form.chairmanMessage,
           },
-          contact: {
-            counselingHelpline: form.counselingHelpline,
-            workingHours: form.workingHours,
-            emails: {
-              general: form.generalEmail,
-              admissions: form.admissionsEmail,
-            },
+          director: {
+            name: form.directorName,
+            title: form.directorTitle,
+            image: form.directorImage,
+            message: form.directorMessage,
           },
-        }),
+        },
+        contact: {
+          counselingHelpline: form.counselingHelpline,
+          workingHours: form.workingHours,
+          emails: {
+            general: form.generalEmail,
+            admissions: form.admissionsEmail,
+          },
+        },
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Failed to save website content.", "error");
-      } else {
-        showToast("Website content & leadership metadata updated.");
-      }
-    } catch {
-      showToast("Network error while saving website content.", "error");
+      showToast("Website content & leadership metadata saved to MySQL.");
+      router.refresh();
+    } catch (err) {
+      showToast(
+        extractApiError(err, "Failed to save website content."),
+        "error"
+      );
     } finally {
       setSaving(false);
     }
@@ -187,6 +190,13 @@ export default function WebsiteContentClient({ initialContent }) {
                 className={inputClass}
               />
             </div>
+            <FileUploadField
+              label="Chairman Photograph"
+              mediaType="image"
+              folder="leadership"
+              value={form.chairmanImage}
+              onChange={(url) => setForm((f) => ({ ...f, chairmanImage: url }))}
+            />
             <div>
               <label className="mb-1.5 block text-xs font-bold">Message</label>
               <textarea
@@ -228,6 +238,13 @@ export default function WebsiteContentClient({ initialContent }) {
                 className={inputClass}
               />
             </div>
+            <FileUploadField
+              label="Director Photograph"
+              mediaType="image"
+              folder="leadership"
+              value={form.directorImage}
+              onChange={(url) => setForm((f) => ({ ...f, directorImage: url }))}
+            />
             <div>
               <label className="mb-1.5 block text-xs font-bold">Message</label>
               <textarea

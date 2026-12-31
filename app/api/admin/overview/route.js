@@ -1,12 +1,24 @@
 import { NextResponse } from "next/server";
 import { requireAdminApiSession } from "@/lib/admin/auth";
-import { getDashboardSnapshot } from "@/lib/admin/store";
+import { getDashboardSnapshotFromDb } from "@/lib/admin/dbStore";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const { errorResponse } = await requireAdminApiSession();
-  if (errorResponse) return errorResponse;
+  try {
+    const { errorResponse } = await requireAdminApiSession();
+    if (errorResponse) return errorResponse;
 
-  const snapshot = getDashboardSnapshot();
-  return NextResponse.json(snapshot);
+    const snapshot = await getDashboardSnapshotFromDb();
+    return NextResponse.json(snapshot, {
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    });
+  } catch (error) {
+    console.error("[Admin Overview Error]", error);
+    return NextResponse.json(
+      { error: "Unable to load dashboard overview from database." },
+      { status: 500 }
+    );
+  }
 }
-

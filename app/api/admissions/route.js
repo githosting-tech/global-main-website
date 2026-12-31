@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
+import { invalidateSiteCache } from "@/lib/admin/revalidate";
 
 export const runtime = "nodejs";
 
@@ -94,6 +95,8 @@ export async function POST(request) {
         message?.trim() || null,
       ],
     );
+
+    invalidateSiteCache("admissions");
 
     return NextResponse.json({
       success: true,

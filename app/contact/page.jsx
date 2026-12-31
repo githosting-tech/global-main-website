@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import axios from "axios";
 import Link from "next/link";
 import {
   MapPin,
@@ -50,12 +51,16 @@ export default function ContactPage() {
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(result.error || "Unable to submit your enquiry. Please try again.");
+        throw new Error(
+          result.error || "Unable to submit your enquiry. Please try again.",
+        );
       }
 
       setSubmitted(true);
     } catch (error) {
-      setSubmitError(error.message || "Something went wrong. Please try again.");
+      setSubmitError(
+        error.message || "Something went wrong. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -230,7 +235,10 @@ export default function ContactPage() {
               {spotlight[0] && (
                 <div
                   className="float-card absolute left-0 top-4 w-52 rounded-2xl border border-white/20 bg-white/15 p-3.5 shadow-2xl backdrop-blur-xl"
-                  style={{ "--r": "-4deg", animation: "floaty 6s ease-in-out infinite" }}
+                  style={{
+                    "--r": "-4deg",
+                    animation: "floaty 6s ease-in-out infinite",
+                  }}
                 >
                   <div className="truncate text-xs font-bold text-white">
                     {spotlight[0].title}
@@ -243,7 +251,10 @@ export default function ContactPage() {
               {spotlight[1] && (
                 <div
                   className="float-card absolute right-0 top-24 w-52 rounded-2xl border border-white/20 bg-white/15 p-3.5 shadow-2xl backdrop-blur-xl"
-                  style={{ "--r": "3deg", animation: "floaty 7s ease-in-out 1s infinite" }}
+                  style={{
+                    "--r": "3deg",
+                    animation: "floaty 7s ease-in-out 1s infinite",
+                  }}
                 >
                   <div className="truncate text-xs font-bold text-white">
                     {spotlight[1].title}
@@ -256,7 +267,10 @@ export default function ContactPage() {
               {spotlight[2] && (
                 <div
                   className="float-card absolute bottom-2 left-8 w-52 rounded-2xl border border-white/20 bg-white/15 p-3.5 shadow-2xl backdrop-blur-xl"
-                  style={{ "--r": "-2deg", animation: "floaty 5.5s ease-in-out 0.5s infinite" }}
+                  style={{
+                    "--r": "-2deg",
+                    animation: "floaty 5.5s ease-in-out 0.5s infinite",
+                  }}
                 >
                   <div className="truncate text-xs font-bold text-white">
                     {spotlight[2].title}
@@ -412,7 +426,10 @@ export default function ContactPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                   {submitError && (
-                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+                    >
                       {submitError}
                     </div>
                   )}
@@ -501,6 +518,12 @@ export default function ContactPage() {
                     />
                   </div>
 
+                  {submitError && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[11px] font-semibold text-red-700">
+                      {submitError}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
                     disabled={loading}
@@ -518,7 +541,10 @@ export default function ContactPage() {
             </div>
 
             {/* Right Column: Address, Map, and Transit Routes (Span 6) */}
-            <div id="campus-map" className="scroll-mt-6 space-y-6 lg:col-span-6">
+            <div
+              id="campus-map"
+              className="scroll-mt-6 space-y-6 lg:col-span-6"
+            >
               <div className="shine-card group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#E6C677] via-[#C5A15B]/30 to-[#E6C677] p-[1.5px] shadow-[0_18px_45px_-20px_rgba(18,57,91,0.2)]">
                 <div className="relative space-y-5 overflow-hidden rounded-[calc(2rem-1.5px)] bg-gradient-to-br from-white via-[#FFFCF7] to-[#F7F0E0] p-6 sm:p-7">
                   <div className="shine-bar pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-gradient-to-r from-transparent via-white/70 to-transparent" />

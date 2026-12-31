@@ -1,17 +1,25 @@
-import { readStore } from "@/lib/admin/store";
+import { getCollectionItems, readGalleryCategories } from "@/lib/admin/dbStore";
 import CollectionModuleClient from "@/components/admin/CollectionModuleClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminGalleryPage() {
-  const store = readStore();
-  const gallery = store.gallery || [];
+export default async function AdminGalleryPage() {
+  const [gallery, dbCategories] = await Promise.all([
+    getCollectionItems("gallery"),
+    readGalleryCategories(),
+  ]);
   const categories = Array.from(
     new Set(
-      gallery
-        .map((g) => g.category)
-        .filter(Boolean)
-        .concat(["Campus", "Academics", "Events", "Placements", "NCC", "Sports"])
+      [
+        ...dbCategories.filter((c) => c !== "All"),
+        ...gallery.map((g) => g.category).filter(Boolean),
+        "Campus",
+        "Academics",
+        "Events",
+        "Placements",
+        "NCC",
+        "Sports",
+      ]
     )
   );
 
@@ -19,15 +27,14 @@ export default function AdminGalleryPage() {
     <CollectionModuleClient
       collection="gallery"
       title="Photo Gallery & Media Assets"
-      subtitle="Manage curated campus photographs across Campus, Academics, Events, Placements, NCC, and Sports."
+      subtitle="Manage campus photographs directly in MySQL (gallerydata) — changes sync immediately with /gallery."
       initialItems={gallery}
       addButtonLabel="Add Gallery Photo"
       noticeBanner={
         <span>
-          <strong>Media Assets Info:</strong> Photo Gallery records below are
-          seeded from <code>lib/data/galleryData.js</code>. Existing campus
-          video asset: <code>/videos/global-video.mp4</code> (no dedicated
-          multi-video database exists in the current website).
+          <strong>Live Database Sync:</strong> Adding, editing, or deleting a
+          photo updates the MySQL <code>gallerydata</code> table and immediately
+          revalidates the public <code>/gallery</code> page.
         </span>
       }
       searchKeys={["title", "category", "caption", "image"]}
@@ -48,13 +55,13 @@ export default function AdminGalleryPage() {
         },
         {
           name: "image",
-          label: "Image Path or URL",
+          label: "Gallery Image",
+          type: "image-upload",
+          folder: "gallery",
           required: true,
-          placeholder: "/images/college-image.png",
         },
         { name: "caption", label: "Caption", type: "textarea", fullWidth: true },
       ]}
     />
   );
 }
-

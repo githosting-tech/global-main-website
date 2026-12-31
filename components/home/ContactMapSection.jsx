@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import axios from "axios";
 import Link from "next/link";
 import { 
   MapPin, Phone, Mail, Clock, Send, 
@@ -57,15 +58,34 @@ export default function ContactMapSection({ collegeData: propCollegeData }) {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate swift professional submission
-    setTimeout(() => {
-      setLoading(false);
+    setSubmitError("");
+    try {
+      const res = await axios.post("/api/enquiries", {
+        name: formData.fullName,
+        phone: formData.phone,
+        email: formData.email,
+        subject: formData.course || "Admission Enquiry",
+        city: formData.city,
+        message: formData.message,
+      });
+      if (!res?.data?.success) {
+        throw new Error(res?.data?.message || "Unable to submit enquiry.");
+      }
       setSubmitted(true);
-    }, 600);
+    } catch (err) {
+      setSubmitError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Unable to submit enquiry right now. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputClass =
@@ -319,6 +339,12 @@ export default function ContactMapSection({ collegeData: propCollegeData }) {
                         className={inputClass}
                       />
                     </div>
+
+                    {submitError && (
+                      <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[11px] font-semibold text-red-700">
+                        {submitError}
+                      </div>
+                    )}
 
                     <button
                       type="submit"

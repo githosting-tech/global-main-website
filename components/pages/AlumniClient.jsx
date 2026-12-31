@@ -89,22 +89,31 @@ function SectionHeading({ eyebrow, title, subtitle }) {
   );
 }
 
-export default function AlumniClient() {
+export default function AlumniClient({ alumni = alumniData }) {
   const [branchFilter, setBranchFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [lightboxImg, setLightboxImg] = useState(null);
 
-  const featuredWithPhotos = alumniData.prideAlumni.filter((a) => a.photo);
+  const activeAlumni = alumni || alumniData;
+  const prideList = activeAlumni.prideAlumni || [];
+  const objectivesList = activeAlumni.objectives || [];
+  const meetGalleryList = activeAlumni.meetGallery || [];
+  const branches = [
+    "All",
+    ...Array.from(new Set(prideList.map((a) => a.branch).filter(Boolean))),
+  ];
+
+  const featuredWithPhotos = prideList.filter((a) => a.photo);
 
   const q = searchQuery.trim().toLowerCase();
-  const filteredDirectory = alumniData.prideAlumni.filter((a) => {
+  const filteredDirectory = prideList.filter((a) => {
     if (branchFilter !== "All" && a.branch !== branchFilter) return false;
     if (!q) return true;
     return (
-      a.name.toLowerCase().includes(q) ||
-      a.company.toLowerCase().includes(q) ||
-      a.role.toLowerCase().includes(q) ||
-      a.batch.toLowerCase().includes(q)
+      String(a.name || "").toLowerCase().includes(q) ||
+      String(a.company || "").toLowerCase().includes(q) ||
+      String(a.role || "").toLowerCase().includes(q) ||
+      String(a.batch || "").toLowerCase().includes(q)
     );
   });
 
@@ -117,7 +126,7 @@ export default function AlumniClient() {
   }, [lightboxImg]);
 
   const initials = (name) =>
-    name
+    String(name || "")
       .split(" ")
       .filter(Boolean)
       .slice(0, 2)
@@ -126,9 +135,9 @@ export default function AlumniClient() {
       .toUpperCase();
 
   const quickHighlights = [
-    { value: String(alumniData.prideAlumni.length), label: "Pride Alumni" },
-    { value: String(alumniData.objectives.length), label: "Objectives" },
-    { value: String(alumniData.meetGallery.length), label: "Meet Photos" },
+    { value: String(prideList.length), label: "Pride Alumni" },
+    { value: String(objectivesList.length), label: "Objectives" },
+    { value: String(meetGalleryList.length), label: "Meet Photos" },
   ];
 
   return (
@@ -251,14 +260,14 @@ export default function AlumniClient() {
                 <span className="relative overflow-hidden inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B0A10] bg-gradient-to-r from-[#E7C987] via-[#C5A15B] to-[#E7C987] px-4 py-1.5 rounded-full shadow-lg shadow-[#C5A15B]/35">
                   <span className="hero-sweep absolute inset-y-0 left-0 w-10 bg-white/60 blur-sm" aria-hidden="true" />
                   <Sparkles className="relative w-3 h-3" />
-                  <span className="relative">{alumniData.shortName}</span>
+                  <span className="relative">{activeAlumni.shortName}</span>
                 </span>
               </div>
 
               {/* Title */}
               <h1 className="font-serif font-extrabold leading-[1.06] tracking-tight text-2xl sm:text-4xl lg:text-[2.85rem]">
                 <span className="bg-gradient-to-b from-white via-white to-[#F3DDE2] bg-clip-text text-transparent">
-                  {alumniData.associationName}
+                  {activeAlumni.associationName}
                 </span>
               </h1>
 
@@ -271,7 +280,7 @@ export default function AlumniClient() {
 
               {/* Subtitle */}
               <p className="max-w-xl text-xs sm:text-sm leading-relaxed text-white/85 border-l-2 border-[#E7C987]/75 pl-4 line-clamp-2">
-                {alumniData.overview}
+                {activeAlumni.overview}
               </p>
             </div>
 
@@ -347,7 +356,7 @@ export default function AlumniClient() {
               </h2>
               <div className="h-1 w-20 rounded-full bg-gradient-to-r from-[#A30D2D] to-[#E6C677]" />
               <p className="text-sm leading-relaxed text-[#77727A]">
-                {alumniData.meetInfo}
+                {activeAlumni.meetInfo}
               </p>
 
               <div className="relative overflow-hidden rounded-3xl border border-[#C5A15B]/50 bg-gradient-to-br from-[#F9EDEF] via-white to-[#FFF6DD] p-6 space-y-3 shadow-lg">
@@ -359,7 +368,7 @@ export default function AlumniClient() {
                   Association Aim
                 </p>
                 <p className="relative text-sm leading-relaxed text-[#242126]">
-                  {alumniData.aim}
+                  {activeAlumni.aim}
                 </p>
               </div>
             </Reveal>
@@ -371,7 +380,7 @@ export default function AlumniClient() {
                   Core Objectives of GEMAA
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {alumniData.objectives.map((obj, idx) => (
+                  {objectivesList.map((obj, idx) => (
                     <div
                       key={idx}
                       className="group flex items-start gap-3.5 rounded-2xl border border-transparent bg-[#FAF8F8] p-4 text-xs sm:text-[13px] leading-relaxed transition-all duration-300 hover:-translate-y-1 hover:border-[#C5A15B]/60 hover:bg-white hover:shadow-lg"
@@ -462,7 +471,7 @@ export default function AlumniClient() {
                     Pride Alumni of CSE &amp; IT Directory
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-[#77727A]">
-                    All {alumniData.prideAlumni.length} verified alumni profiles
+                    All {prideList.length} verified alumni profiles
                     featured on Global Engineering College&apos;s GEMAA portal.
                   </p>
                 </div>
@@ -478,8 +487,8 @@ export default function AlumniClient() {
                       className="bg-transparent outline-none w-40 sm:w-56 placeholder:text-gray-400"
                     />
                   </div>
-                  <div className="flex gap-2 rounded-2xl bg-[#FAF8F8] p-1.5 border border-gray-200">
-                    {["All", "CSE", "IT"].map((b) => (
+                  <div className="flex flex-wrap gap-2 rounded-2xl bg-[#FAF8F8] p-1.5 border border-gray-200">
+                    {branches.map((b) => (
                       <button
                         key={b}
                         type="button"
@@ -551,7 +560,7 @@ export default function AlumniClient() {
                 <div className="absolute -inset-2 rounded-3xl bg-gradient-to-br from-[#F7E3A8] via-[#C5A15B] to-[#A30D2D] opacity-40 blur-lg" />
                 <div className="relative overflow-hidden rounded-2xl border-2 border-[#C5A15B]/50 bg-white shadow-2xl">
                   <Image
-                    src={alumniData.mechanicalShowcase}
+                    src={activeAlumni.mechanicalShowcase}
                     alt="Mechanical Engineering Pride Alumni"
                     width={900}
                     height={600}
@@ -576,7 +585,7 @@ export default function AlumniClient() {
           </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {alumniData.meetGallery.map((item, idx) => (
+            {meetGalleryList.map((item, idx) => (
               <Reveal key={idx} delay={(idx % 4) * 90}>
                 <button
                   type="button"

@@ -80,7 +80,7 @@ export default function AdminStudentsUnconfiguredPage() {
               {[
                 { label: "Courses & Approved Intake", href: "/admin/courses" },
                 { label: "Admissions & Counseling", href: "/admin/admissions" },
-                { label: "Admission Enquiries", href: "/admin/enquiries" },
+                { label: "Student Verification", href: "/admin/student-verification" },
               ].map((link) => (
                 <Link
                   key={link.href}

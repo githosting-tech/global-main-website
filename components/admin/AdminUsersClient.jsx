@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { ShieldCheck, Plus, Trash2, Power, KeyRound, X, Loader2 } from "lucide-react";
 import AdminCard from "./AdminCard";
+import AdminModalPortal from "./AdminModalPortal";
 import { useAdmin } from "./AdminThemeContext";
+import {
+  createAdminUser,
+  deleteAdminUser,
+  extractApiError,
+  updateAdminUser,
+} from "@/services/adminApi";
 
 export default function AdminUsersClient({
   initialUsers = [],
@@ -28,27 +35,17 @@ export default function AdminUsersClient({
     setError("");
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, username, email, role, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data?.error || "Failed to create admin user.");
-        setSubmitting(false);
-        return;
-      }
-      setUsers((prev) => [...prev, data.user]);
+      const created = await createAdminUser({ name, username, email, role, password });
+      setUsers((prev) => [...prev, created]);
       setModalOpen(false);
       setName("");
       setUsername("");
       setEmail("");
       setRole("Admin");
       setPassword("");
-      showToast(`Administrator ${data.user.name} created.`);
-    } catch {
-      setError("Network error while creating administrator.");
+      showToast(`Administrator ${created.name} created in MySQL.`);
+    } catch (err) {
+      setError(extractApiError(err, "Failed to create administrator."));
     } finally {
       setSubmitting(false);
     }
@@ -56,39 +53,26 @@ export default function AdminUsersClient({
 
   async function toggleActive(u) {
     try {
-      const res = await fetch("/api/admin/users", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: u.id, active: !u.active }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Unable to update status.", "error");
-        return;
-      }
-      setUsers((prev) => prev.map((x) => (x.id === u.id ? data.user : x)));
+      const updated = await updateAdminUser({ id: u.id, active: !u.active });
+      setUsers((prev) => prev.map((x) => (x.id === u.id ? updated : x)));
       showToast(
-        `${data.user.name} ${data.user.active ? "activated" : "deactivated"}.`
+        `${updated.name} ${updated.active ? "activated" : "deactivated"}.`
       );
-    } catch {
-      showToast("Failed to update user status.", "error");
+    } catch (err) {
+      showToast(extractApiError(err, "Unable to update status."), "error");
     }
   }
 
   async function handleDeleteUser(u) {
+    if (!window.confirm(`Remove administrator account "${u.name}" permanently?`)) {
+      return;
+    }
     try {
-      const res = await fetch(`/api/admin/users?id=${encodeURIComponent(u.id)}`, {
-        method: "DELETE",
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Unable to delete admin user.", "error");
-        return;
-      }
+      await deleteAdminUser(u.id);
       setUsers((prev) => prev.filter((x) => x.id !== u.id));
       showToast(`Removed administrator ${u.name}.`, "info");
-    } catch {
-      showToast("Failed to delete admin user.", "error");
+    } catch (err) {
+      showToast(extractApiError(err, "Failed to delete admin user."), "error");
     }
   }
 
@@ -214,19 +198,17 @@ export default function AdminUsersClient({
         )}
       </AdminCard>
 
-      {modalOpen && (
+      <AdminModalPortal
+        open={modalOpen}
+        onClose={() => !submitting && setModalOpen(false)}
+      >
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
+          className={`bgx-modal-pop w-full max-w-md max-h-[90vh] overflow-y-auto admin-modal-scroll rounded-[24px] border p-6 shadow-2xl ${
+            isDark
+              ? "border-cyan-400/35 bg-[#07152B] text-slate-100"
+              : "border-slate-200 bg-white text-slate-900"
+          }`}
         >
-          <div
-            className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl ${
-              isDark
-                ? "border-slate-700 bg-[#0F172A] text-slate-100"
-                : "border-slate-200 bg-white text-slate-900"
-            }`}
-          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
               <h3 className="text-base font-extrabold flex items-center gap-2">
                 <KeyRound className="h-4 w-4 text-blue-500" />
@@ -322,9 +304,8 @@ export default function AdminUsersClient({
                 </button>
               </div>
             </form>
-          </div>
         </div>
-      )}
+      </AdminModalPortal>
     </div>
   );
 }

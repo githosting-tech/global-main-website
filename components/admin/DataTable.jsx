@@ -6,6 +6,8 @@ import {
   Plus,
   Pencil,
   Trash2,
+  Eye,
+  RefreshCw,
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
@@ -15,6 +17,8 @@ import {
   Filter,
 } from "lucide-react";
 import { useAdmin } from "./AdminThemeContext";
+import FileUploadField from "./FileUploadField";
+import AdminModalPortal from "./AdminModalPortal";
 
 export default function DataTable({
   title,
@@ -27,6 +31,8 @@ export default function DataTable({
   onCreate,
   onUpdate,
   onDelete,
+  onRefresh,
+  refreshing = false,
   addButtonLabel = "Add Record",
   emptyMessage = "No records found.",
   readOnly = false,
@@ -47,6 +53,9 @@ export default function DataTable({
   const [formValues, setFormValues] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // View Modal State
+  const [viewingRow, setViewingRow] = useState(null);
 
   // Delete Confirmation State
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -254,16 +263,16 @@ export default function DataTable({
 
   return (
     <div
-      className={`rounded-2xl border overflow-hidden ${
+      className={`rounded-[24px] border overflow-hidden backdrop-blur-xl ${
         isDark
-          ? "border-slate-800 bg-[#0F172A] text-slate-100"
-          : "border-slate-200/80 bg-white text-slate-900 shadow-sm"
+          ? "border-cyan-400/25 bg-gradient-to-b from-[#0A1931]/92 to-[#051022]/96 text-slate-100 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.88),0_0_24px_-14px_rgba(34,211,238,0.28)]"
+          : "border-sky-200/80 bg-white/95 text-slate-900 shadow-sm"
       }`}
     >
       {/* Top Toolbar */}
       <div
         className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b px-5 py-4 ${
-          isDark ? "border-slate-800" : "border-slate-100"
+          isDark ? "border-cyan-400/15" : "border-slate-100"
         }`}
       >
         <div>
@@ -276,9 +285,9 @@ export default function DataTable({
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Search Input */}
           <div
-            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs min-w-[200px] flex-1 sm:flex-initial ${
+            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs w-full sm:w-auto sm:min-w-[220px] ${
               isDark
-                ? "border-slate-700 bg-slate-900 text-slate-100 focus-within:border-cyan-400"
+                ? "border-cyan-400/25 bg-[#061224]/80 text-slate-100 focus-within:border-cyan-300/70 focus-within:ring-2 focus-within:ring-cyan-500/20"
                 : "border-slate-200 bg-slate-50 text-slate-800 focus-within:border-blue-500 focus-within:bg-white"
             }`}
           >
@@ -325,11 +334,30 @@ export default function DataTable({
             </div>
           ))}
 
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={refreshing}
+              title="Refresh from database"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                isDark
+                  ? "border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-400/60"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-blue-400"
+              }`}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+              />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+          )}
+
           {!readOnly && onCreate && formFields.length > 0 && (
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_-4px_rgba(34,211,238,0.55)] hover:opacity-95 transition cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               {addButtonLabel}
@@ -344,7 +372,7 @@ export default function DataTable({
           <thead
             className={`border-b text-[11px] font-bold uppercase tracking-wider ${
               isDark
-                ? "border-slate-800 bg-slate-900/70 text-slate-400"
+                ? "border-cyan-400/15 bg-[#061327]/85 text-cyan-200/75"
                 : "border-slate-100 bg-slate-50/90 text-slate-500"
             }`}
           >
@@ -365,23 +393,21 @@ export default function DataTable({
                   )}
                 </th>
               ))}
-              {!readOnly && (onUpdate || onDelete) && (
-                <th className="px-5 py-3.5 text-right whitespace-nowrap">
-                  Actions
-                </th>
-              )}
+              <th className="px-5 py-3.5 text-right whitespace-nowrap">
+                Actions
+              </th>
             </tr>
           </thead>
 
           <tbody
             className={`divide-y ${
-              isDark ? "divide-slate-800/80" : "divide-slate-100"
+              isDark ? "divide-cyan-400/10" : "divide-slate-100"
             }`}
           >
             {paginated.length === 0 ? (
               <tr>
                 <td
-                  colSpan={columns.length + (readOnly ? 0 : 1)}
+                  colSpan={columns.length + 1}
                   className="px-5 py-12 text-center text-xs text-slate-400"
                 >
                   {emptyMessage}
@@ -392,7 +418,7 @@ export default function DataTable({
                 <tr
                   key={row.id ?? idx}
                   className={`transition-colors ${
-                    isDark ? "hover:bg-slate-800/50" : "hover:bg-blue-50/40"
+                    isDark ? "hover:bg-cyan-400/[0.06]" : "hover:bg-blue-50/40"
                   }`}
                 >
                   {columns.map((col) => (
@@ -400,36 +426,49 @@ export default function DataTable({
                       {renderCell(col, row)}
                     </td>
                   ))}
-                  {!readOnly && (onUpdate || onDelete) && (
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        {onUpdate && (
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(row)}
-                            aria-label="Edit record"
-                            className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
-                              isDark
-                                ? "text-cyan-400 hover:bg-cyan-500/15"
-                                : "text-blue-600 hover:bg-blue-50"
-                            }`}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                        {onDelete && (
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(row)}
-                            aria-label="Delete record"
-                            className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  )}
+                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewingRow(row)}
+                        aria-label="View record"
+                        title="View details"
+                        className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                          isDark
+                            ? "text-slate-300 hover:bg-slate-700/70"
+                            : "text-slate-600 hover:bg-slate-100"
+                        }`}
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </button>
+                      {!readOnly && onUpdate && (
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(row)}
+                          aria-label="Edit record"
+                          title="Edit record"
+                          className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                            isDark
+                              ? "text-cyan-400 hover:bg-cyan-500/15"
+                              : "text-blue-600 hover:bg-blue-50"
+                          }`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {!readOnly && onDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(row)}
+                          aria-label="Delete record"
+                          title="Delete record"
+                          className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))
             )}
@@ -487,7 +526,7 @@ export default function DataTable({
       <div
         className={`flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3.5 text-xs ${
           isDark
-            ? "border-slate-800 text-slate-400"
+            ? "border-cyan-400/15 text-slate-400"
             : "border-slate-100 text-slate-500"
         }`}
       >
@@ -557,293 +596,465 @@ export default function DataTable({
       </div>
 
       {/* Add / Edit Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className={`w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 shadow-2xl ${
-              isDark
-                ? "border-slate-700 bg-[#0F172A] text-slate-100"
-                : "border-slate-200 bg-white text-slate-900"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-slate-800">
-              <h3 className="text-base font-extrabold">
-                {editingRow ? `Edit ${title}` : `Add to ${title}`}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-500/10 cursor-pointer"
-                aria-label="Close modal"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {formError && (
-              <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-500">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleFormSubmit} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {formFields.map((field) => {
-                  const fullWidth =
-                    field.fullWidth ||
-                    field.type === "textarea" ||
-                    field.type === "tags";
-                  const renderCell = (col, row) => {
-    if (col.render) return col.render(row);
-    const val = row[col.key];
-
-    if (col.type === "image") {
-      return (
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-            {val ? (
-              <img
-                src={val}
-                alt={row[col.altKey || "title"] || "Preview"}
-                className="h-full w-full object-cover"
-              />
-            ) : null}
-          </div>
-          {col.subKey && (
-            <span className="font-semibold truncate max-w-[180px]">
-              {row[col.subKey] || "—"}
-            </span>
-          )}
-        </div>
-      );
-    }
-
-    if (col.type === "badge") {
-      const tone =
-        col.tone === "cyan"
-          ? "bg-cyan-500/15 text-cyan-500 border-cyan-500/25"
-          : col.tone === "emerald"
-          ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/25"
-          : col.tone === "amber"
-          ? "bg-amber-500/15 text-amber-500 border-amber-500/25"
-          : "bg-blue-500/15 text-blue-500 border-blue-500/25";
-      return (
-        <span
-          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${tone}`}
-        >
-          {val ?? "—"}
-        </span>
-      );
-    }
-
-    if (col.type === "boolean") {
-      return (
-        <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-            val
-              ? "bg-emerald-500/15 text-emerald-500"
-              : "bg-slate-500/15 text-slate-400"
+      <AdminModalPortal
+        open={modalOpen}
+        onClose={() => !submitting && setModalOpen(false)}
+      >
+        <form
+          onSubmit={handleFormSubmit}
+          className={`bgx-modal-pop relative flex w-full max-h-[90vh] flex-col overflow-hidden rounded-[24px] border shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)] ${
+            formFields.length > 5 ? "max-w-3xl" : "max-w-2xl"
+          } ${
+            isDark
+              ? "border-cyan-400/35 bg-[#07152B] text-slate-100 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.92),0_0_40px_-14px_rgba(34,211,238,0.4)]"
+              : "border-slate-200 bg-white text-slate-900"
           }`}
         >
-          {val ? col.trueLabel || "Yes" : col.falseLabel || "No"}
-        </span>
-      );
-    }
+          {/* Luminous top accent bar */}
+          <div className="h-1.5 w-full shrink-0 bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600" />
 
-    if (col.subKey) {
-      return (
-        <div className="min-w-0">
-          <p className="font-bold leading-snug">{val ?? "—"}</p>
-          {row[col.subKey] && (
-            <p className="mt-0.5 text-[11px] text-slate-400 line-clamp-1">
-              {row[col.subKey]}
-            </p>
-          )}
-        </div>
-      );
-    }
-
-    return <span className="line-clamp-2">{val ?? "—"}</span>;
-  };
-
-  return (
-                    <div
-                      key={field.name}
-                      className={fullWidth ? "sm:col-span-2" : ""}
-                    >
-                      <label className="mb-1.5 block text-xs font-bold">
-                        {field.label}
-                        {field.required && (
-                          <span className="text-rose-500 ml-0.5">*</span>
-                        )}
-                      </label>
-
-                      {field.type === "textarea" || field.type === "tags" ? (
-                        <textarea
-                          rows={field.rows || 3}
-                          value={formValues[field.name] ?? ""}
-                          onChange={(e) =>
-                            setFormValues((v) => ({
-                              ...v,
-                              [field.name]: e.target.value,
-                            }))
-                          }
-                          placeholder={field.placeholder || ""}
-                          className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition-colors ${
-                            isDark
-                              ? "border-slate-700 bg-slate-900 text-white focus:border-cyan-400"
-                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-blue-500 focus:bg-white"
-                          }`}
-                        />
-                      ) : field.type === "select" ? (
-                        <select
-                          value={formValues[field.name] ?? ""}
-                          onChange={(e) =>
-                            setFormValues((v) => ({
-                              ...v,
-                              [field.name]: e.target.value,
-                            }))
-                          }
-                          className={`w-full rounded-xl border px-3 py-2.5 text-xs outline-none ${
-                            isDark
-                              ? "border-slate-700 bg-slate-900 text-white focus:border-cyan-400"
-                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-blue-500 focus:bg-white"
-                          }`}
-                        >
-                          <option value="">Select {field.label}</option>
-                          {(field.options || []).map((opt) => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      ) : field.type === "checkbox" ? (
-                        <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(formValues[field.name])}
-                            onChange={(e) =>
-                              setFormValues((v) => ({
-                                ...v,
-                                [field.name]: e.target.checked,
-                              }))
-                            }
-                            className="h-4 w-4 accent-blue-600"
-                          />
-                          <span>{field.checkboxLabel || "Enabled"}</span>
-                        </label>
-                      ) : (
-                        <input
-                          type={field.type || "text"}
-                          value={formValues[field.name] ?? ""}
-                          onChange={(e) =>
-                            setFormValues((v) => ({
-                              ...v,
-                              [field.name]: e.target.value,
-                            }))
-                          }
-                          placeholder={field.placeholder || ""}
-                          className={`w-full rounded-xl border px-3 py-2.5 text-xs outline-none transition-colors ${
-                            isDark
-                              ? "border-slate-700 bg-slate-900 text-white focus:border-cyan-400"
-                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-blue-500 focus:bg-white"
-                          }`}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200/70 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className={`rounded-xl border px-4 py-2 text-xs font-bold cursor-pointer ${
-                    isDark
-                      ? "border-slate-700 text-slate-300 hover:bg-slate-800"
-                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2 text-xs font-bold text-white shadow-md disabled:opacity-60 cursor-pointer"
-                >
-                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {editingRow ? "Save Changes" : "Create Record"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-        >
+          {/* Sticky Modal Header */}
           <div
-            className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl ${
+            className={`flex shrink-0 items-center justify-between gap-4 border-b px-6 py-4 ${
               isDark
-                ? "border-slate-700 bg-[#0F172A] text-slate-100"
-                : "border-slate-200 bg-white text-slate-900"
+                ? "border-cyan-400/15 bg-[#0A1A33]/90"
+                : "border-slate-200/80 bg-slate-50/80"
             }`}
           >
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-500">
-                <AlertTriangle className="h-5 w-5" />
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-lg ${
+                  editingRow
+                    ? "bg-gradient-to-br from-cyan-500 to-blue-600"
+                    : "bg-gradient-to-br from-emerald-500 to-cyan-500"
+                }`}
+              >
+                {editingRow ? (
+                  <Pencil className="h-4.5 w-4.5" />
+                ) : (
+                  <Plus className="h-5 w-5" />
+                )}
               </div>
-              <div>
-                <h3 className="text-base font-extrabold">Confirm Deletion</h3>
-                <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                  Are you sure you want to permanently remove{" "}
-                  <strong className={isDark ? "text-white" : "text-slate-900"}>
-                    {deleteTarget.title ||
-                      deleteTarget.name ||
-                      deleteTarget.course ||
-                      deleteTarget.applicantName ||
-                      "this record"}
-                  </strong>
-                  ? This action updates the admin store immediately.
+              <div className="min-w-0">
+                <h3 className="truncate text-base sm:text-lg font-extrabold tracking-tight">
+                  {editingRow ? `Edit ${title}` : `Add to ${title}`}
+                </h3>
+                <p
+                  className={`truncate text-xs ${
+                    isDark ? "text-slate-400" : "text-slate-500"
+                  }`}
+                >
+                  {editingRow
+                    ? "Update any field below and save your changes to MySQL."
+                    : "Fill in the details below (* indicates required fields)."}
                 </p>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => !submitting && setModalOpen(false)}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition cursor-pointer ${
+                isDark
+                  ? "border-cyan-400/20 bg-white/[0.04] text-slate-300 hover:border-cyan-300/60 hover:bg-cyan-400/10 hover:text-white"
+                  : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+              aria-label="Close modal"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-            <div className="mt-6 flex justify-end gap-2.5">
+          {/* Scrollable Form Body */}
+          <div className="admin-modal-scroll flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            {formError && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-500">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+              {formFields.map((field) => {
+                const fullWidth =
+                  field.fullWidth ||
+                  field.type === "textarea" ||
+                  field.type === "tags" ||
+                  field.type === "image-upload" ||
+                  field.type === "file-upload" ||
+                  field.type === "video-upload";
+
+                const fieldClasses = `w-full rounded-xl border px-3.5 py-2.5 text-[13px] outline-none transition-all duration-200 focus:ring-4 focus:ring-cyan-500/15 ${
+                  isDark
+                    ? "border-cyan-400/25 bg-[#041022] text-white placeholder-slate-500 hover:border-cyan-400/45 focus:border-cyan-300"
+                    : "border-slate-300/80 bg-slate-50/70 text-slate-900 placeholder-slate-400 hover:border-slate-400 focus:border-cyan-500 focus:bg-white"
+                }`;
+
+                return (
+                  <div
+                    key={field.name}
+                    className={fullWidth ? "sm:col-span-2" : ""}
+                  >
+                    <label
+                      className={`mb-1.5 flex items-center justify-between gap-2 text-xs font-bold tracking-wide ${
+                        isDark ? "text-cyan-100/90" : "text-slate-700"
+                      }`}
+                    >
+                      <span>
+                        {field.label}
+                        {field.required && (
+                          <span className="ml-1 text-rose-500">*</span>
+                        )}
+                      </span>
+                      {field.type === "tags" && (
+                        <span
+                          className={`text-[10px] font-medium ${
+                            isDark ? "text-slate-400" : "text-slate-500"
+                          }`}
+                        >
+                          One entry per line
+                        </span>
+                      )}
+                    </label>
+
+                    {field.type === "image-upload" ||
+                    field.type === "file-upload" ||
+                    field.type === "video-upload" ? (
+                      <FileUploadField
+                        value={formValues[field.name] ?? ""}
+                        mediaType={
+                          field.type === "video-upload"
+                            ? "video"
+                            : field.type === "file-upload"
+                            ? "document"
+                            : "image"
+                        }
+                        folder={field.folder || "general"}
+                        hint={field.hint || ""}
+                        onChange={(url) =>
+                          setFormValues((v) => ({
+                            ...v,
+                            [field.name]: url,
+                          }))
+                        }
+                      />
+                    ) : field.type === "textarea" || field.type === "tags" ? (
+                      <textarea
+                        rows={field.rows || 4}
+                        value={formValues[field.name] ?? ""}
+                        onChange={(e) =>
+                          setFormValues((v) => ({
+                            ...v,
+                            [field.name]: e.target.value,
+                          }))
+                        }
+                        placeholder={field.placeholder || ""}
+                        className={`${fieldClasses} min-h-[96px] resize-y leading-relaxed`}
+                      />
+                    ) : field.type === "select" ? (
+                      <select
+                        value={formValues[field.name] ?? ""}
+                        onChange={(e) =>
+                          setFormValues((v) => ({
+                            ...v,
+                            [field.name]: e.target.value,
+                          }))
+                        }
+                        className={`${fieldClasses} cursor-pointer`}
+                      >
+                        <option value="">Select {field.label}</option>
+                        {(field.options || []).map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    ) : field.type === "checkbox" ? (
+                      <label
+                        className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-[13px] font-medium cursor-pointer transition ${
+                          isDark
+                            ? "border-cyan-400/25 bg-[#041022] hover:border-cyan-300/60"
+                            : "border-slate-300/80 bg-slate-50 hover:border-cyan-400"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={Boolean(formValues[field.name])}
+                          onChange={(e) =>
+                            setFormValues((v) => ({
+                              ...v,
+                              [field.name]: e.target.checked,
+                            }))
+                          }
+                          className="h-4 w-4 accent-cyan-500"
+                        />
+                        <span>{field.checkboxLabel || "Enabled"}</span>
+                      </label>
+                    ) : (
+                      <input
+                        type={field.type || "text"}
+                        value={formValues[field.name] ?? ""}
+                        onChange={(e) =>
+                          setFormValues((v) => ({
+                            ...v,
+                            [field.name]: e.target.value,
+                          }))
+                        }
+                        placeholder={field.placeholder || ""}
+                        className={fieldClasses}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sticky Modal Footer */}
+          <div
+            className={`flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-6 py-4 ${
+              isDark
+                ? "border-cyan-400/15 bg-[#0A1A33]/90"
+                : "border-slate-200/80 bg-slate-50/90"
+            }`}
+          >
+            <p
+              className={`text-[11px] font-medium ${
+                isDark ? "text-slate-400" : "text-slate-500"
+              }`}
+            >
+              <span className="text-rose-500 font-bold">*</span> Required fields
+            </p>
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
-                className={`rounded-xl border px-4 py-2 text-xs font-bold cursor-pointer ${
+                disabled={submitting}
+                onClick={() => setModalOpen(false)}
+                className={`rounded-xl border px-4 py-2.5 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
                   isDark
-                    ? "border-slate-700 text-slate-300 hover:bg-slate-800"
-                    : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                    ? "border-slate-600/80 bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
                 Cancel
               </button>
               <button
-                type="button"
-                disabled={deleting}
-                onClick={handleConfirmDelete}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-[0_6px_20px_-6px_rgba(14,165,233,0.75)] transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
-                {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Delete Record
+                {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {editingRow ? "Save Changes" : "Create Record"}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </form>
+      </AdminModalPortal>
+
+      {/* View Details Modal */}
+      <AdminModalPortal
+        open={Boolean(viewingRow)}
+        onClose={() => setViewingRow(null)}
+      >
+        {viewingRow && (
+          <div
+            className={`bgx-modal-pop flex w-full max-w-2xl max-h-[88vh] flex-col overflow-hidden rounded-[24px] border shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)] ${
+              isDark
+                ? "border-cyan-400/35 bg-[#07152B] text-slate-100 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.92),0_0_40px_-14px_rgba(34,211,238,0.4)]"
+                : "border-slate-200 bg-white text-slate-900"
+            }`}
+          >
+            <div className="h-1.5 w-full shrink-0 bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-500" />
+            <div
+              className={`flex shrink-0 items-center justify-between gap-3 border-b px-6 py-4 ${
+                isDark
+                  ? "border-cyan-400/15 bg-[#0A1A33]/90"
+                  : "border-slate-200/80 bg-slate-50/80"
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md">
+                  <Eye className="h-4.5 w-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-extrabold">
+                    {viewingRow.title ||
+                      viewingRow.name ||
+                      viewingRow.course ||
+                      viewingRow.applicantName ||
+                      "Record Details"}
+                  </h3>
+                  <p className="text-[11px] text-slate-400">{title}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingRow(null)}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition cursor-pointer ${
+                  isDark
+                    ? "border-cyan-400/20 bg-white/[0.04] text-slate-300 hover:bg-cyan-400/10 hover:text-white"
+                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
+                }`}
+                aria-label="Close details"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="admin-modal-scroll flex-1 overflow-y-auto px-6 py-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {Object.entries(viewingRow)
+                  .filter(
+                    ([k, v]) =>
+                      v !== null && v !== undefined && v !== "" && k !== "dbId"
+                  )
+                  .map(([key, val]) => {
+                    const isLong =
+                      Array.isArray(val) ||
+                      typeof val === "object" ||
+                      String(val).length > 70;
+                    return (
+                      <div
+                        key={key}
+                        className={`rounded-xl border p-3.5 ${
+                          isLong ? "sm:col-span-2" : ""
+                        } ${
+                          isDark
+                            ? "border-cyan-400/15 bg-[#041022]/85"
+                            : "border-slate-200/75 bg-slate-50/75"
+                        }`}
+                      >
+                        <span
+                          className={`block text-[10px] font-extrabold uppercase tracking-wider mb-1 ${
+                            isDark ? "text-cyan-300/80" : "text-slate-500"
+                          }`}
+                        >
+                          {key.replace(/([A-Z])/g, " $1").replace(/_/g, " ")}
+                        </span>
+                        <div className="break-words text-[13px] font-medium leading-relaxed">
+                          {Array.isArray(val) ? (
+                            <ul className="list-disc pl-4 space-y-1 text-xs">
+                              {val.map((item, i) => (
+                                <li key={i}>
+                                  {typeof item === "object"
+                                    ? JSON.stringify(item)
+                                    : String(item)}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : typeof val === "object" ? (
+                            <pre className="whitespace-pre-wrap text-[11px] font-mono">
+                              {JSON.stringify(val, null, 2)}
+                            </pre>
+                          ) : (
+                            <span>{String(val)}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+
+            <div
+              className={`flex shrink-0 items-center justify-end gap-2.5 border-t px-6 py-4 ${
+                isDark
+                  ? "border-cyan-400/15 bg-[#0A1A33]/90"
+                  : "border-slate-200/80 bg-slate-50/90"
+              }`}
+            >
+              {!readOnly && onUpdate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const rowToEdit = viewingRow;
+                    setViewingRow(null);
+                    openEditModal(rowToEdit);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md cursor-pointer"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  Edit Record
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setViewingRow(null)}
+                className={`rounded-xl border px-4 py-2 text-xs font-bold cursor-pointer ${
+                  isDark
+                    ? "border-slate-600/80 bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </AdminModalPortal>
+
+      {/* Delete Confirmation Modal */}
+      <AdminModalPortal
+        open={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+      >
+        {deleteTarget && (
+          <div
+            className={`bgx-modal-pop w-full max-w-md overflow-hidden rounded-[24px] border shadow-[0_32px_90px_-18px_rgba(0,0,0,0.9)] ${
+              isDark
+                ? "border-rose-400/40 bg-[#07152B] text-slate-100 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.92),0_0_32px_-12px_rgba(244,63,94,0.45)]"
+                : "border-rose-200 bg-white text-slate-900"
+            }`}
+          >
+            <div className="h-1.5 w-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500" />
+            <div className="p-6">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/30">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold">Confirm Deletion</h3>
+                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                    Are you sure you want to permanently remove{" "}
+                    <strong className={isDark ? "text-white" : "text-slate-900"}>
+                      {deleteTarget.title ||
+                        deleteTarget.name ||
+                        deleteTarget.course ||
+                        deleteTarget.applicantName ||
+                        "this record"}
+                    </strong>
+                    ? This action permanently deletes the record from the MySQL
+                    database and updates the live website.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setDeleteTarget(null)}
+                  className={`rounded-xl border px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                    isDark
+                      ? "border-slate-600/80 bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleConfirmDelete}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 px-5 py-2 text-xs font-bold text-white shadow-lg hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                >
+                  {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  Delete Record
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </AdminModalPortal>
     </div>
   );
 }

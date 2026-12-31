@@ -1,31 +1,28 @@
-import { readStore } from "@/lib/admin/store";
+import { getCollectionItems } from "@/lib/admin/dbStore";
 import CollectionModuleClient from "@/components/admin/CollectionModuleClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminEventsPage() {
-  const store = readStore();
-  const events = store.events || [];
+export default async function AdminEventsPage() {
+  const events = await getCollectionItems("events");
   const categories = Array.from(
-    new Set(
-      [
-        ...events.map((e) => e.category).filter(Boolean),
-        "Workshop",
-        "Seminar",
-        "Cultural Landmark",
-        "Annual Fest",
-        "Technical Fest",
-        "Sports",
-        "Social Outreach",
-      ]
-    )
+    new Set([
+      ...events.map((e) => e.category).filter(Boolean),
+      "Workshop",
+      "Seminar",
+      "Cultural Landmark",
+      "Annual Fest",
+      "Technical Fest",
+      "Sports",
+      "Social Outreach",
+    ])
   );
 
   return (
     <CollectionModuleClient
       collection="events"
       title="Events, Cultural & Technical Activities"
-      subtitle="Manage Grand Global Garba, Umang Fest, Technova Hackathon, Sports Meet, Workshops, and Seminars."
+      subtitle="Manage Grand Global Garba, Umang Fest, Technova Hackathon, Sports Meet, and workshops in MySQL."
       initialItems={events}
       addButtonLabel="Add Event"
       searchKeys={["title", "subtitle", "category", "date", "footfall"]}
@@ -49,7 +46,12 @@ export default function AdminEventsPage() {
         },
         { name: "date", label: "Date / Season", placeholder: "e.g. Spring Semester (February / March)" },
         { name: "footfall", label: "Expected Footfall", placeholder: "e.g. 2,500+ Innovators" },
-        { name: "image", label: "Banner Image Path", placeholder: "/images/garbaevent.png" },
+        {
+          name: "image",
+          label: "Event Banner Image",
+          type: "image-upload",
+          folder: "events",
+        },
         {
           name: "featured",
           label: "Featured Event",
@@ -67,4 +69,3 @@ export default function AdminEventsPage() {
     />
   );
 }
-

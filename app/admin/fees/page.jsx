@@ -1,12 +1,23 @@
-import { readStore } from "@/lib/admin/store";
+import { getCollectionItems } from "@/lib/admin/dbStore";
 import MultiCollectionTabsClient from "@/components/admin/MultiCollectionTabsClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminFeesPage() {
-  const store = readStore();
-  const feeSchedule = store.feeSchedule || [];
-  const scholarships = store.scholarships || [];
+export default async function AdminFeesPage() {
+  const [feeSchedule, scholarships] = await Promise.all([
+    getCollectionItems("feeSchedule"),
+    getCollectionItems("scholarships"),
+  ]);
+
+  const levels = Array.from(
+    new Set([
+      ...feeSchedule.map((f) => f.level).filter(Boolean),
+      "Undergraduate (B.Tech)",
+      "Postgraduate (Master)",
+      "Postgraduate (M.Tech)",
+      "Diploma (Polytechnic)",
+    ])
+  );
 
   return (
     <MultiCollectionTabsClient
@@ -18,18 +29,19 @@ export default function AdminFeesPage() {
           collection: "feeSchedule",
           title: "AFRC Regulated Fee Structure",
           subtitle:
-            "Manage tuition fee norms regulated by the Admission & Fee Regulatory Committee (AFRC), Madhya Pradesh.",
+            "Synced live with MySQL programsdata. Manage programme name, level, duration, and approved intake directly here.",
           initialItems: feeSchedule,
-          addButtonLabel: "Add Fee Entry",
+          addButtonLabel: "Add Fee Row",
           noticeBanner: (
             <span>
-              <strong>Payment Records Status:</strong> Online payment gateway
-              records are not configured in the current website (no fake
-              payment transactions are displayed). Fees are regulated per AFRC
-              MP norms with UPI/NEFT/RTGS/DD acceptance at the Accounts Office.
+              <strong>Live Database Sync:</strong> Fee schedule rows are synced
+              with <code>programsdata</code> in MySQL. Tuition follows AFRC MP
+              norms and scholarship eligibility applies per MP Post-Matric /
+              MPTAAS / AICTE rules.
             </span>
           ),
-          searchKeys: ["course", "shortName", "level", "tuitionNorm"],
+          searchKeys: ["course", "shortName", "level", "duration", "intake", "tuitionNorm"],
+          filters: [{ key: "level", label: "Level", options: levels }],
           columns: [
             { key: "course", label: "Programme & Discipline", subKey: "level" },
             { key: "duration", label: "Duration" },
@@ -37,20 +49,36 @@ export default function AdminFeesPage() {
             { key: "tuitionNorm", label: "Annual Tuition Norms", type: "badge", tone: "emerald" },
           ],
           formFields: [
-            { name: "course", label: "Programme Title", required: true, fullWidth: true },
-            { name: "shortName", label: "Short Name" },
-            { name: "level", label: "Academic Level" },
-            { name: "duration", label: "Duration", required: true },
-            { name: "intake", label: "Approved Intake" },
             {
-              name: "tuitionNorm",
-              label: "Annual Tuition Norm",
-              defaultValue: "As per AFRC MP norms",
+              name: "course",
+              label: "Programme & Discipline Name",
+              required: true,
+              fullWidth: true,
+              placeholder: "e.g. B.Tech in Computer Science & Engineering",
             },
             {
-              name: "scholarshipEligible",
-              label: "Scholarship Eligibility",
-              defaultValue: "Yes (MP Post-Matric / MPTAAS / AICTE)",
+              name: "shortName",
+              label: "Short Code / Name",
+              placeholder: "e.g. B.Tech CSE",
+            },
+            {
+              name: "level",
+              label: "Academic Level",
+              type: "select",
+              required: true,
+              options: levels,
+            },
+            {
+              name: "duration",
+              label: "Duration",
+              required: true,
+              placeholder: "e.g. 4 Years (8 Semesters)",
+            },
+            {
+              name: "intake",
+              label: "Approved Intake",
+              required: true,
+              placeholder: "e.g. 120 Seats",
             },
           ],
         },
@@ -61,7 +89,7 @@ export default function AdminFeesPage() {
           collection: "scholarships",
           title: "Government & Institutional Scholarships",
           subtitle:
-            "Manage MP State Post-Matric (MPTAAS) and AICTE Pragati / Saksham scholarship facilitation records.",
+            "Manage MP State Post-Matric (MPTAAS) and AICTE Pragati / Saksham scholarships directly in MySQL.",
           initialItems: scholarships,
           addButtonLabel: "Add Scholarship",
           searchKeys: ["name", "authority", "portal", "benefit"],
@@ -89,4 +117,3 @@ export default function AdminFeesPage() {
     />
   );
 }
-

@@ -61,6 +61,7 @@ export default function sitemap() {
     "/blogs",
     "/naac",
     "/student-verification",
+    "/admin"
   ];
 
   const staticEntries = routes.map((route) => ({

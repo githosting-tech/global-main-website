@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { UserCog, KeyRound, Save, Loader2, ShieldCheck } from "lucide-react";
 import AdminCard from "./AdminCard";
 import { useAdmin } from "./AdminThemeContext";
+import { extractApiError, updateAdminProfile } from "@/services/adminApi";
 
 export default function AdminProfileClient({ initialProfile }) {
   const router = useRouter();
@@ -23,27 +24,17 @@ export default function AdminProfileClient({ initialProfile }) {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          ...(newPassword ? { currentPassword, newPassword } : {}),
-        }),
+      await updateAdminProfile({
+        name,
+        email,
+        ...(newPassword ? { currentPassword, newPassword } : {}),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data?.error || "Failed to update profile.", "error");
-        setSaving(false);
-        return;
-      }
       setCurrentPassword("");
       setNewPassword("");
       showToast("Administrator profile updated.");
       router.refresh();
-    } catch {
-      showToast("Network error while saving profile.", "error");
+    } catch (err) {
+      showToast(extractApiError(err, "Failed to update profile."), "error");
     } finally {
       setSaving(false);
     }

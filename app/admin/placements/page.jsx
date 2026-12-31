@@ -1,13 +1,14 @@
-import { readStore } from "@/lib/admin/store";
+import { getCollectionItems } from "@/lib/admin/dbStore";
 import MultiCollectionTabsClient from "@/components/admin/MultiCollectionTabsClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPlacementsPage() {
-  const store = readStore();
-  const recruiters = store.recruiters || [];
-  const packageBands = store.packageBands || [];
-  const crtModules = store.crtModules || [];
+export default async function AdminPlacementsPage() {
+  const [recruiters, packageBands, crtModules] = await Promise.all([
+    getCollectionItems("recruiters"),
+    getCollectionItems("packageBands"),
+    getCollectionItems("crtModules"),
+  ]);
   const categories = Array.from(
     new Set(recruiters.map((r) => r.category).filter(Boolean))
   );
@@ -21,7 +22,7 @@ export default function AdminPlacementsPage() {
           count: recruiters.length,
           collection: "recruiters",
           title: "Corporate Recruiters Directory",
-          subtitle: "250+ corporate recruiters • ₹46.71 LPA highest CTC • 1,200+ placement offers.",
+          subtitle: "Manage recruiters stored in MySQL (placementsdata.topRecruiters).",
           initialItems: recruiters,
           addButtonLabel: "Add Recruiter",
           searchKeys: ["name", "role", "package", "category"],
@@ -45,7 +46,7 @@ export default function AdminPlacementsPage() {
           count: packageBands.length,
           collection: "packageBands",
           title: "Placement Package Bands",
-          subtitle: "Manage offer distribution bands displayed in placement statistics.",
+          subtitle: "Manage offer distribution bands stored in MySQL (placementsdata.packageBands).",
           initialItems: packageBands,
           addButtonLabel: "Add Package Band",
           searchKeys: ["range", "count", "badge"],
@@ -66,7 +67,7 @@ export default function AdminPlacementsPage() {
           count: crtModules.length,
           collection: "crtModules",
           title: "Campus Recruitment Training (CRT) Phases",
-          subtitle: "Manage structured aptitude, DSA coding, soft skills, and mock interview training phases.",
+          subtitle: "Manage structured training phases stored in MySQL (placementsdata.crtModules).",
           initialItems: crtModules,
           addButtonLabel: "Add Training Module",
           searchKeys: ["title", "duration", "desc"],
@@ -84,4 +85,3 @@ export default function AdminPlacementsPage() {
     />
   );
 }
-

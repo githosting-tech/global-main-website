@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useCallback, useSyncExternalStore 
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
 const AdminContext = createContext({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
   showToast: () => {},
   user: null,
@@ -22,9 +22,9 @@ function subscribeTheme(callback) {
 function getThemeSnapshot() {
   try {
     const saved = localStorage.getItem("bgiem_admin_theme");
-    return saved === "dark" ? "dark" : "light";
+    return saved === "light" ? "light" : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
@@ -32,12 +32,12 @@ export function AdminProvider({ children, user }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
-    () => "light"
+    () => "dark"
   );
   const [toasts, setToasts] = useState([]);
 
   const toggleTheme = useCallback(() => {
-    const next = getThemeSnapshot() === "light" ? "dark" : "light";
+    const next = getThemeSnapshot() === "dark" ? "light" : "dark";
     try {
       localStorage.setItem("bgiem_admin_theme", next);
       window.dispatchEvent(new Event("bgiem-theme-change"));

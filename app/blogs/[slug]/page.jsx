@@ -4,8 +4,21 @@ import Image from "next/image";
 import PageHeader from "@/components/common/PageHeader";
 import { Calendar, User, ArrowLeft, ArrowRight } from "lucide-react";
 import { blogsData } from "@/lib/data/extraPagesData";
+import { getPublicBlogsFromDb } from "@/lib/admin/dbStore";
 import JsonLd from "@/components/seo/JsonLd";
 import { INSTITUTION_NAME, SITE_URL, createPageMetadata } from "@/lib/seo/siteConfig";
+
+export const dynamic = "force-dynamic";
+
+async function loadBlogs() {
+  try {
+    const dbBlogs = await getPublicBlogsFromDb();
+    if (Array.isArray(dbBlogs) && dbBlogs.length > 0) return dbBlogs;
+  } catch (error) {
+    console.error("[BlogDetailPage DB Fallback]", error?.message || error);
+  }
+  return blogsData;
+}
 
 function formatSeoTitle(title) {
   if (title.length <= 51) return title;
@@ -27,7 +40,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = blogsData.find((b) => b.slug === slug);
+  const allBlogs = await loadBlogs();
+  const post = allBlogs.find((b) => b.slug === slug);
   if (!post) {
     return {
       title: "Blog Article Not Found",
@@ -46,10 +60,11 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
-  const post = blogsData.find((b) => b.slug === slug);
+  const allBlogs = await loadBlogs();
+  const post = allBlogs.find((b) => b.slug === slug);
   if (!post) notFound();
 
-  const related = blogsData.filter((b) => b.slug !== post.slug);
+  const related = allBlogs.filter((b) => b.slug !== post.slug);
 
   const articleSchema = {
     "@context": "https://schema.org",

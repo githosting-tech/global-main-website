@@ -106,7 +106,7 @@ function FestivalStagePass({ featuredEvent, festivalStats }) {
           </div>
 
           {/* 3-Column Festival Metrics */}
-          <div className="relative mt-5 grid grid-cols-3 gap-2.5">
+          <div className="relative mt-5 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2.5">
             {festivalStats.map(({ value, label, Icon }) => (
               <div
                 key={label}

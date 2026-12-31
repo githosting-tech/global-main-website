@@ -1,26 +1,35 @@
+
 import { NextResponse } from "next/server";
 import {
   authenticateCredentials,
   needsInitialSetup,
   setSessionCookie,
 } from "@/lib/admin/auth";
-import { appendActivityLog, readStore, writeStore } from "@/lib/admin/store";
+import { logActivity } from "@/lib/admin/dbStore";
 
 export async function POST(request) {
   try {
-    if (needsInitialSetup()) {
+    // Check whether an administrator account exists in MySQL.
+    const setupRequired = await needsInitialSetup();
+
+    if (setupRequired) {
       return NextResponse.json(
         {
           error:
-            "Administrator account is not configured yet. Please complete initial setup first.",
+            "Administrator account is not configured yet. Please create an administrator account first.",
         },
         { status: 400 }
       );
     }
 
     const body = await request.json().catch(() => ({}));
-    const username = typeof body?.username === "string" ? body.username.trim() : "";
-    const password = typeof body?.password === "string" ? body.password : "";
+
+    const username =
+      typeof body?.username === "string" ? body.username.trim() : "";
+
+    const password =
+      typeof body?.password === "string" ? body.password : "";
+
     const rememberMe = Boolean(body?.rememberMe);
 
     if (!username || !password) {
@@ -30,7 +39,9 @@ export async function POST(request) {
       );
     }
 
-    const user = authenticateCredentials(username, password);
+    // Authenticate against MySQL.
+    const user = await authenticateCredentials(username, password);
+
     if (!user) {
       return NextResponse.json(
         { error: "Invalid administrator username or password." },
@@ -40,18 +51,13 @@ export async function POST(request) {
 
     await setSessionCookie(user, rememberMe);
 
-    try {
-      const store = readStore();
-      appendActivityLog(store, {
-        action: "Login",
-        module: "Authentication",
-        summary: `${user.name} (${user.role}) signed in to the admin portal`,
-        actor: user.name,
-      });
-      writeStore(store);
-    } catch {
-      // Activity log persistence failure should not block login
-    }
+    // Persist login audit log in MySQL.
+    await logActivity({
+      action: "Login",
+      module: "Authentication",
+      summary: `${user.name} (${user.role}) signed in to the admin portal`,
+      actor: user.name,
+    });
 
     return NextResponse.json({
       success: true,
@@ -65,10 +71,10 @@ export async function POST(request) {
     });
   } catch (error) {
     console.error("[Auth Login Error]", error);
+
     return NextResponse.json(
       { error: "Unable to process login request right now." },
       { status: 500 }
     );
   }
 }
-

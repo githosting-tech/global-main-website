@@ -22,6 +22,12 @@ const SLIDES = [
     position: "46% center",
   },
   {
+    short: "Placements",
+    title: "Placements and student achievements",
+    image: "/images/placement.png",
+    contain: true,
+  },
+  {
     short: "Garba",
     title: "Grand Global Garba",
     image: "/images/home/hero/global-garba.webp",
@@ -42,12 +48,6 @@ const SLIDES = [
     title: "AWS Academy and active learning academies",
     image: "/images/home/hero/academies.webp",
     academies: true,
-  },
-  {
-    short: "Placements",
-    title: "Placements and student achievements",
-    image: "/images/placement.png",
-    contain: true,
   },
   {
     short: "NCC & Sports",

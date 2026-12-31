@@ -1,19 +1,22 @@
-import { readStore } from "@/lib/admin/store";
+import { getCollectionItems } from "@/lib/admin/dbStore";
 import MultiCollectionTabsClient from "@/components/admin/MultiCollectionTabsClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminNoticesPage() {
-  const store = readStore();
-  const notices = store.notices || [];
-  const news = store.news || [];
+export default async function AdminNoticesPage() {
+  const [notices, news] = await Promise.all([
+    getCollectionItems("notices"),
+    getCollectionItems("news"),
+  ]);
   const categories = Array.from(
-    new Set(
-      news
-        .map((n) => n.category)
-        .filter(Boolean)
-        .concat(["Admissions", "Placements", "Campus Events", "Achievements", "Academics"])
-    )
+    new Set([
+      ...news.map((n) => n.category).filter(Boolean),
+      "Admissions",
+      "Placements",
+      "Campus Events",
+      "Achievements",
+      "Academics",
+    ])
   );
 
   return (
@@ -25,7 +28,7 @@ export default function AdminNoticesPage() {
           count: notices.length,
           collection: "notices",
           title: "Official Academic & Counseling Notices",
-          subtitle: "Manage circulars displayed on the institutional Notice Board.",
+          subtitle: "Manage circulars stored in MySQL (newsdata.noticesData).",
           initialItems: notices,
           addButtonLabel: "Post Notice",
           searchKeys: ["title", "date", "link"],
@@ -37,7 +40,12 @@ export default function AdminNoticesPage() {
           formFields: [
             { name: "title", label: "Notice Headline", required: true, fullWidth: true },
             { name: "date", label: "Display Date", required: true, placeholder: "e.g. Nov 19, 2026" },
-            { name: "link", label: "Target Route / URL", placeholder: "/admissions" },
+            {
+              name: "link",
+              label: "Notice Circular Document (PDF / DOC / XLS)",
+              type: "file-upload",
+              folder: "notices",
+            },
           ],
         },
         {
@@ -46,7 +54,7 @@ export default function AdminNoticesPage() {
           count: news.length,
           collection: "news",
           title: "Institutional News & Announcements",
-          subtitle: "Manage featured news bulletins, counseling announcements, and campus updates.",
+          subtitle: "Manage featured news bulletins stored in MySQL (newsdata.newsData).",
           initialItems: news,
           addButtonLabel: "Add News Bulletin",
           searchKeys: ["title", "category", "author", "date"],
@@ -82,4 +90,3 @@ export default function AdminNoticesPage() {
     />
   );
 }
-

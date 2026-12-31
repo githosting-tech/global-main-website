@@ -1,10 +1,9 @@
-import { readStore } from "@/lib/admin/store";
+import { getActivityLogs } from "@/lib/admin/dbStore";
 import AdminSettingsClient from "@/components/admin/AdminSettingsClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminSettingsPage() {
-  const store = readStore();
-  return <AdminSettingsClient activityLogs={store.activityLogs || []} />;
+export default async function AdminSettingsPage() {
+  const activityLogs = await getActivityLogs(50);
+  return <AdminSettingsClient activityLogs={activityLogs} />;
 }
-

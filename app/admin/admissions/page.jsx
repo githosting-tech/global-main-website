@@ -1,35 +1,36 @@
-import { readStore, parseSeatCount } from "@/lib/admin/store";
+import { getCollectionItems, parseSeatCount } from "@/lib/admin/dbStore";
 import CollectionModuleClient from "@/components/admin/CollectionModuleClient";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminAdmissionsPage() {
-  const store = readStore();
-  const courses = store.courses || [];
+export default async function AdminAdmissionsPage() {
+  const [admissions, courses] = await Promise.all([
+    getCollectionItems("admissions"),
+    getCollectionItems("courses"),
+  ]);
   const totalSeats = courses.reduce((sum, c) => sum + parseSeatCount(c.intake), 0);
 
   return (
     <CollectionModuleClient
       collection="admissions"
       title="Admissions Management"
-      subtitle={`DTE Code 0188 • ${courses.length} active programs with ${totalSeats} approved seats.`}
-      initialItems={store.admissions || []}
+      subtitle={`DTE Code 0188 • ${courses.length} active programs with ${totalSeats} approved seats • Live MySQL applications.`}
+      initialItems={admissions}
       addButtonLabel="Log Application"
-      emptyMessage="No admission applications recorded yet. Public /admissions/apply currently operates as a static frontend form; you can log and track applications here."
+      emptyMessage="No admission applications found in MySQL yet."
       noticeBanner={
         <span>
-          <strong>Public Website Integration Note:</strong> BGIEM&apos;s public{" "}
-          <code>/admissions/apply</code> page is currently a client-side form
-          (preserved untouched). Any applications logged here are persisted in
-          the admin database with zero invented records.
+          <strong>Live Database Sync:</strong> Applications submitted through{" "}
+          <code>/admissions/apply</code> are saved directly in MySQL and appear
+          here automatically.
         </span>
       }
-      searchKeys={["applicantName", "course", "phone", "email", "category", "status"]}
+      searchKeys={["applicationNo", "applicantName", "course", "phone", "email", "category", "status"]}
       filters={[
         {
           key: "status",
           label: "Status",
-          options: ["Submitted", "Document Verification", "Shortlisted", "Admitted", "Withdrawn"],
+          options: ["New", "Submitted", "Document Verification", "Shortlisted", "Admitted", "Withdrawn"],
         },
       ]}
       columns={[
@@ -55,19 +56,20 @@ export default function AdminAdmissionsPage() {
           name: "category",
           label: "Category",
           type: "select",
-          options: ["General (UR)", "OBC", "SC", "ST", "EWS"],
+          options: ["General (UR)", "OBC (Non-Creamy Layer)", "OBC", "Scheduled Caste (SC)", "Scheduled Tribe (ST)", "EWS"],
         },
-        { name: "qualifyingExam", label: "Qualifying Exam / Score", placeholder: "e.g. Class 12th PCM - 82%" },
+        { name: "qualifyingExam", label: "Qualifying Exam", placeholder: "e.g. Class 12th (PCM)" },
+        { name: "percentage", label: "Percentage", placeholder: "e.g. 82%" },
+        { name: "city", label: "City / District", placeholder: "e.g. Jabalpur" },
         {
           name: "status",
           label: "Application Status",
           type: "select",
-          defaultValue: "Submitted",
-          options: ["Submitted", "Document Verification", "Shortlisted", "Admitted", "Withdrawn"],
+          defaultValue: "New",
+          options: ["New", "Submitted", "Document Verification", "Shortlisted", "Admitted", "Withdrawn"],
         },
-        { name: "notes", label: "Counseling Notes", type: "textarea", fullWidth: true },
+        { name: "message", label: "Counseling Notes / Message", type: "textarea", fullWidth: true },
       ]}
     />
   );
 }
-
