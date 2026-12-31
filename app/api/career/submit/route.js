@@ -293,10 +293,13 @@ export async function POST(request) {
         throw new Error("SMTP configuration is incomplete.");
       }
 
-      const recipients = (process.env.MAIL_TO || "")
-        .split(",")
-        .map((email) => email.trim())
-        .filter(Boolean);
+      // const recipients = (process.env.MAIL_TO || "")
+      //   .split(",")
+      //   .map((email) => email.trim())
+      //   .filter(Boolean);
+      const recipients = ["no-reply@global.org.in"];
+
+
       if (!recipients.length) throw new Error("MAIL_TO is not configured.");
 
       const transporter = nodemailer.createTransport({
