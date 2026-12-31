@@ -8,12 +8,39 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 95],
   },
-
-  allowedDevOrigins: ["192.168.2.16"],
-
+  allowedDevOrigins: ["192.168.2.16", "10.10.34.68"],
   experimental: {
     cpus: 1,
   },
+
+
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
+    ];
+  },
+
 
   async redirects() {
     return [
