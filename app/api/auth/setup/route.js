@@ -3,12 +3,15 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 import {
+  attachSessionCookie,
   hashPassword,
   needsInitialSetup,
-  setSessionCookie,
 } from "@/lib/admin/auth";
 
 import { logActivity } from "@/lib/admin/dbStore";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request) {
   try {
@@ -95,8 +98,6 @@ export async function POST(request) {
       role: "Super Admin",
     };
 
-    await setSessionCookie(newAdmin, true);
-
     // Persist setup audit log in MySQL.
     await logActivity({
       action: "Setup",
@@ -105,13 +106,17 @@ export async function POST(request) {
       actor: name,
     });
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         success: true,
         user: newAdmin,
       },
-      { status: 201 }
+      { status: 201, headers: { "Cache-Control": "no-store, max-age=0" } }
     );
+
+    await attachSessionCookie(response, newAdmin, true);
+
+    return response;
   } catch (error) {
     console.error("[Auth Setup Error]", error);
 

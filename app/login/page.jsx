@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }) {
 
   const params = await searchParams;
   const nextPath = typeof params?.next === "string" ? params.next : "/admin";
-  const setupRequired = needsInitialSetup();
+  const setupRequired = await needsInitialSetup();
 
   return <LoginClient needsSetup={setupRequired} nextPath={nextPath} />;
 }

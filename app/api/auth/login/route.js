@@ -1,11 +1,14 @@
 
 import { NextResponse } from "next/server";
 import {
+  attachSessionCookie,
   authenticateCredentials,
   needsInitialSetup,
-  setSessionCookie,
 } from "@/lib/admin/auth";
 import { logActivity } from "@/lib/admin/dbStore";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request) {
   try {
@@ -49,8 +52,6 @@ export async function POST(request) {
       );
     }
 
-    await setSessionCookie(user, rememberMe);
-
     // Persist login audit log in MySQL.
     await logActivity({
       action: "Login",
@@ -59,16 +60,23 @@ export async function POST(request) {
       actor: user.name,
     });
 
-    return NextResponse.json({
-      success: true,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        name: user.name,
-        role: user.role,
+    const response = NextResponse.json(
+      {
+        success: true,
+        user: {
+          id: user.id,
+          username: user.username,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        },
       },
-    });
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
+
+    await attachSessionCookie(response, user, rememberMe);
+
+    return response;
   } catch (error) {
     console.error("[Auth Login Error]", error);
 
