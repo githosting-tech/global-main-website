@@ -34,10 +34,17 @@ export async function GET(request) {
           : row.responsibilities,
     }));
 
-    return NextResponse.json({
-      success: true,
-      openings,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        openings,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
   } catch (error) {
     console.error("Career openings API error:", error);
 

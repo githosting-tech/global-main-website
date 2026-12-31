@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   let connection;
@@ -60,16 +61,23 @@ export async function GET(request) {
     const newsData = parseJson(result.newsData);
     const noticesData = parseJson(result.noticesData);
 
-    return NextResponse.json({
-      success: true,
-      message: "News and notices fetched successfully.",
-      totalNews: newsData.length,
-      totalNotices: noticesData.length,
-      data: {
-        newsData,
-        noticesData,
+    return NextResponse.json(
+      {
+        success: true,
+        message: "News and notices fetched successfully.",
+        totalNews: newsData.length,
+        totalNotices: noticesData.length,
+        data: {
+          newsData,
+          noticesData,
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
 
   } catch (error) {
     console.error("NEWS API ERROR:", error);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   let connection;
@@ -59,11 +60,18 @@ export async function GET(request) {
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "College data fetched successfully.",
-      data: college,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "College data fetched successfully.",
+        data: college,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
 
   } catch (error) {
     console.error("COLLEGE DATA API ERROR:", error);

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   let connection;
@@ -65,11 +66,18 @@ export async function GET(request) {
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Placements data fetched successfully.",
-      data: placementsData,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Placements data fetched successfully.",
+        data: placementsData,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
 
   } catch (error) {
     console.error("PLACEMENTS API ERROR:", error);

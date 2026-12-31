@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   let connection;
@@ -60,16 +61,23 @@ export async function GET(request) {
     const navigationData = parseJson(result.navigationData);
     const quickLinks = parseJson(result.quickLinks);
 
-    return NextResponse.json({
-      success: true,
-      message: "Navigation data fetched successfully.",
-      totalMenus: navigationData.length,
-      totalQuickLinks: quickLinks.length,
-      data: {
-        navigationData,
-        quickLinks,
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Navigation data fetched successfully.",
+        totalMenus: navigationData.length,
+        totalQuickLinks: quickLinks.length,
+        data: {
+          navigationData,
+          quickLinks,
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
 
   } catch (error) {
     console.error("NAVIGATION API ERROR:", error);

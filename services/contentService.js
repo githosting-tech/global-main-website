@@ -1,7 +1,8 @@
 import api from "./api";
 
-// Short TTL deduplicates concurrent SSR/StrictMode calls while ensuring DB updates reflect immediately on reload/navigation.
-const CACHE_TTL_MS = 2_000;
+// Disable cross-request TTL caching so Admin Panel -> DB updates always reflect immediately
+// on every page reload and navigation; inFlightRequests still deduplicates concurrent calls.
+const CACHE_TTL_MS = 0;
 
 // In-memory cache (API data ONLY — fallback data is never cached) & in-flight deduplication
 const responseCache = new Map();
@@ -393,9 +394,11 @@ async function fetchWithFallbackMeta(
 ) {
   const now = Date.now();
   if (!force) {
-    const cached = responseCache.get(endpoint);
-    if (cached && cached.expiresAt > now) {
-      return { data: cached.value, isLive: true };
+    if (CACHE_TTL_MS > 0) {
+      const cached = responseCache.get(endpoint);
+      if (cached && cached.expiresAt > now) {
+        return { data: cached.value, isLive: true };
+      }
     }
     const existing = inFlightRequests.get(endpoint);
     if (existing) {
@@ -430,15 +433,21 @@ async function fetchWithFallbackMeta(
         return resolveFallback();
       }
       const normalized = transform(payload);
-      responseCache.set(endpoint, {
-        value: normalized,
-        expiresAt: Date.now() + CACHE_TTL_MS,
-      });
+      if (CACHE_TTL_MS > 0) {
+        responseCache.set(endpoint, {
+          value: normalized,
+          expiresAt: Date.now() + CACHE_TTL_MS,
+        });
+      }
       return { data: normalized, isLive: true };
     })
     .catch(async (error) => {
-      if (process.env.NODE_ENV !== "production") {
-        console.warn(`[API] Request failed for ${endpoint}, using local fallback:`, error?.message || error);
+      if (process.env.NODE_ENV !== "production" || typeof window === "undefined") {
+        const status = error?.response?.status;
+        console.warn(
+          `[API] Request failed for ${endpoint}${status ? ` (HTTP ${status})` : ""}, using local fallback:`,
+          error?.message || error
+        );
       }
       return resolveFallback();
     })

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   let connection;
@@ -62,12 +63,19 @@ export async function GET(request) {
       return formatted;
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "Programs fetched successfully.",
-      total: formattedPrograms.length,
-      data: formattedPrograms,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Programs fetched successfully.",
+        total: formattedPrograms.length,
+        data: formattedPrograms,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
 
   } catch (error) {
     console.error("PROGRAMS API ERROR:", error);
