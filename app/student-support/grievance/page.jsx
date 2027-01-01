@@ -22,9 +22,9 @@ export default function GrievancePage() {
   const [formData, setFormData] = useState({
     studentName: "",
     enrollmentNo: "",
-    branch: "Computer Science & Engineering",
+    branch: "B.Tech Computer Science & Engineering",
     semester: "Semester 3",
-    category: "Academic Grievance",
+    category: "Academic & Evaluation Concern",
     description: "",
     contactNumber: "",
   });
@@ -32,14 +32,41 @@ export default function GrievancePage() {
   const [loading, setLoading] = useState(false);
   const [refId, setRefId] = useState("");
 
-  const handleSubmit = (e) => {
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setRefId("GRV-2026-" + Math.floor(1000 + Math.random() * 9000));
+    setError("");
+
+    try {
+      const response = await fetch("/api/student-grievances", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const validationMessages = result.errors
+          ? Object.values(result.errors).filter(Boolean).join(" ")
+          : "";
+
+        throw new Error(
+          validationMessages ||
+            result.message ||
+            "Unable to submit grievance. Please try again."
+        );
+      }
+
+      setRefId(result.referenceId);
       setSubmitted(true);
-    }, 600);
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const stats = [
@@ -342,12 +369,14 @@ export default function GrievancePage() {
                   <button
                     onClick={() => {
                       setSubmitted(false);
+                      setError("");
+                      setRefId("");
                       setFormData({
                         studentName: "",
                         enrollmentNo: "",
-                        branch: "Computer Science & Engineering",
+                        branch: "B.Tech Computer Science & Engineering",
                         semester: "Semester 3",
-                        category: "Academic Grievance",
+                        category: "Academic & Evaluation Concern",
                         description: "",
                         contactNumber: "",
                       });
@@ -497,6 +526,12 @@ export default function GrievancePage() {
                       className="w-full rounded-xl border border-[#C5A15B]/40 bg-[#FFFCF7] px-3.5 py-2.5 text-xs text-[#12395B] transition-colors focus:border-[#A30D2D] focus:bg-white focus:outline-none"
                     />
                   </div>
+
+                  {error && (
+                    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+                      {error}
+                    </p>
+                  )}
 
                   <button
                     type="submit"
